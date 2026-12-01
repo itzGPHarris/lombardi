@@ -25,4 +25,4 @@ Everything is committed on the branch live-mode-docs, which starts from c89-stan
 | C17 | Claude, in claude.ai | The other three households, now after live mode. |
 | C60, T92, A14, S10, Y20, C58 | As in the November 23 handoff | Unchanged. |
 
-The claude.ai project's instructions still describe C17 as the next documents workstream and use the names Alpha 1 and Alpha 2. `claude/project-instructions.md` in the project holds the corrected "Where the work stands" for Greg to paste into the project's settings.
+The claude.ai project's instructions still describe C17 as the next documents workstream and use the names Alpha 1 and Alpha 2. `claude/where-the-work-stands-2026-12-01.md` in the project holds the corrected "Where the work stands" for Greg to paste into the project's settings.
