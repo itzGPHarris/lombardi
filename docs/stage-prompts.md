@@ -1,6 +1,6 @@
 # Most Valuable Parent (Lombardi): stage prompts
 
-*Alpha 1 and alpha 2. Fixtures 3.53, spec 0.54. Written November 20, 2026, with motion added November 21, 2026 and the Alpha 1 follow-ups November 23, 2026.*
+*The alpha, built in stages. Fixtures 3.58, spec 0.59. Written November 20, 2026, with motion added November 21, 2026, the demo week's follow-ups November 23, 2026 and live mode December 1, 2026.*
 
 This file holds one prompt for each stage of the alpha build, ready to paste into a fresh build agent session, together with the review prompt Greg runs before his own review of each stage and the prompt that restarts a stage that has stopped early. The build order lives in `docs/backlog.md`, and these prompts name its lines rather than copying them, so the backlog stays the only list. When a backlog line changes, the prompt that names it does not need to.
 
@@ -34,7 +34,7 @@ The October fixtures, schema and session tests checked the retired seed, so they
 ## Stage 1: Scaffold
 
 ```text
-This session builds Stage 1 of Alpha 1, the scaffold. Its three lines are under "Stage 1: Scaffold" in docs/backlog.md.
+This session builds Stage 1 of the alpha, the scaffold. Its three lines are under "Stage 1: Scaffold" in docs/backlog.md.
 
 Read these before anything else:
 - docs/spec.md sections 2 (Navigation), 15 (Demo controls), 17 (Technical stack) and 19 (Design tokens and platform constraints).
@@ -62,7 +62,7 @@ End the stage with the commands you ran and their output, a screenshot of each s
 ## Stage 2: The seed
 
 ```text
-This session builds Stage 2 of Alpha 1, the seed. Its four lines are under "Stage 2: The seed" in docs/backlog.md.
+This session builds Stage 2 of the alpha, the seed. Its four lines are under "Stage 2: The seed" in docs/backlog.md.
 
 Read these before anything else:
 - docs/spec.md sections 4 (The plan), 14 (Coach voice) and 16 (Data model).
@@ -90,7 +90,7 @@ End the stage with the commands you ran and their output, a count of moments, pl
 ## Stage 3: Today
 
 ```text
-This session builds Stage 3 of Alpha 1, Today. Its three lines are under "Stage 3: Today" in docs/backlog.md.
+This session builds Stage 3 of the alpha, Today. Its three lines are under "Stage 3: Today" in docs/backlog.md.
 
 Read these before anything else:
 - docs/spec.md section 5 (Today) in full, section 4 (The plan) for how owners, statuses and marks are drawn, and section 19 for which surface Today sits on and, under "Motion", the rows marked for Stage 3.
@@ -118,7 +118,7 @@ End the stage with the commands you ran and their output, a screenshot of every 
 ## Stage 4: Onboarding
 
 ```text
-This session builds Stage 4 of Alpha 1, onboarding. Its two lines are under "Stage 4: Onboarding" in docs/backlog.md.
+This session builds Stage 4 of the alpha, onboarding. Its two lines are under "Stage 4: Onboarding" in docs/backlog.md.
 
 Read these before anything else:
 - docs/spec.md section 3 (Onboarding) in full.
@@ -149,7 +149,7 @@ End the stage with the commands you ran and their output, a screenshot of every 
 ## Stage 5: The other tabs, at every moment
 
 ```text
-This session builds Stage 5 of Alpha 1, the other tabs at every moment. Its seven lines are under "Stage 5: The other tabs, at every moment" in docs/backlog.md.
+This session builds Stage 5 of the alpha, the other tabs at every moment. Its seven lines are under "Stage 5: The other tabs, at every moment" in docs/backlog.md.
 
 Read these before anything else, a section at a time as you reach each line rather than all at once:
 - docs/spec.md sections 6 (Coach), 8 (Game plan), 10 (Team), 11 (Kids and school cards), 12 (MVP Editorial) and 13 (Settings), with section 2 for each screen's layout type.
@@ -179,7 +179,7 @@ End the stage with the commands you ran and their output, a screenshot of every 
 ## Stage 6: What she does
 
 ```text
-This session builds Stage 6 of Alpha 1, what she does. Its eight lines are under "Stage 6: What she does" in docs/backlog.md.
+This session builds Stage 6 of the alpha, what she does. Its eight lines are under "Stage 6: What she does" in docs/backlog.md.
 
 Read these before anything else, a section at a time as you reach each line:
 - docs/spec.md sections 7 (Capture), 9 (Requests), 8 (Game plan), 10 (Team), 6 (Coach) and 5 (Today), and Appendix B for F35.
@@ -209,7 +209,7 @@ End the stage with the commands you ran and their output, a recording or a seque
 ## Stage 7: Fidelity and deploy
 
 ```text
-This session builds Stage 7 of Alpha 1, fidelity and deploy. Its five lines are under "Stage 7: Fidelity and deploy" in docs/backlog.md.
+This session builds Stage 7 of the alpha, fidelity and deploy. Its five lines are under "Stage 7: Fidelity and deploy" in docs/backlog.md.
 
 Read these before anything else:
 - docs/screen-map.md in full.
@@ -238,12 +238,12 @@ End the stage with the commands you ran and their output, a table of every scree
 
 ---
 
-## Alpha 1 follow-ups
+## The demo week's follow-ups
 
-These lines change screens that Alpha 1 already built, so they run as one session after Stage 7, against frames and library components Greg updated on November 23, 2026.
+These lines change screens that Stages 1 to 7 already built, so they run as one session after Stage 7, against frames and library components Greg updated on November 23, 2026.
 
 ```text
-This session builds the Alpha 1 follow-ups. Their lines are under "Alpha 1 follow-ups" in docs/backlog.md. S14 is already built and merged, so start at line 2.
+This session builds the demo week's follow-ups. Their lines were under "Alpha 1 follow-ups" in docs/backlog.md. S14 is already built and merged, so start at line 2.
 
 Read these before anything else:
 - docs/spec.md section 5, "The Leave sheet" and standing decision 26, and section 19, the Motion table's Thinking dots row.
@@ -268,16 +268,18 @@ When each line is done, commit with npm run check && git commit. Render each cha
 End the session with the commands you ran and their output, screenshots beside their frames, and the issue rows you changed or added.
 ```
 
-**Why this session is shaped this way.** Every line touches a screen Alpha 1 already ships, so the prompt names the exact frames and library components to compare against. It also states the markers' rule outright, because the frames only came into line with it on November 23.
+**Why this session is shaped this way.** Every line touches a screen the demo week already ships, so the prompt names the exact frames and library components to compare against. It also states the markers' rule outright, because the frames only came into line with it on November 23.
 
 ---
 
-## Before Alpha 2: shorter onboarding and editing in the demo
+## The draft's Keep, Change and Skip
+
+This stage was built and merged on November 24, 2026, and its prompt is kept as a record. F39 is now the stage "Editing in the demo" in the backlog, and its prompt is written once its spec section is.
 
 Greg played the live build on his phone on November 24, 2026 and found onboarding far too long, and his QA log asked for edits the demo could not make. The switcher, the Home Screen label, the tab bar inset and the ten-screen onboarding (X6, C87, C86, O35, O36 and F40) are built and FIXED. The same afternoon Greg redrew the draft so that every coach suggestion on it can be kept, changed or skipped (O46), and the post-review frames 0c, 0c-c and 0c-d were redrawn in place. The F39 line waits for its section in the spec, so this prompt builds O46 only.
 
 ```text
-This session builds the line "O46: Keep, Change and Skip on the draft" under "Before Alpha 2: shorter onboarding and editing in the demo" in docs/backlog.md. Do not start the line for F39, because F39 has no spec section yet.
+This session builds the line "O46: Keep, Change and Skip on the draft" under "Before Alpha 2: shorter onboarding and editing in the demo", as the backlog then called it,. Do not start the line for F39, because F39 has no spec section yet.
 
 Read these before anything else:
 - docs/spec.md section 3 (Onboarding): the bullets "The first draft covers the rest of this week…" and "She keeps the plan at the end of the draft", the Email row of the field table, standing decisions 13 and 14, and Appendix A v0.58. Section 4 on the Suggested status.
@@ -301,12 +303,157 @@ End the stage with the commands you ran and their output, the screenshots beside
 
 ---
 
-## Alpha 2: The weekend Charlotte is away
+## Live mode
+
+Greg made live mode the next work on December 1, 2026 (spec §21, F41, issues B1 to B7). Each backlog line under "Next: live mode" is one stage with its own prompt below, run the same way as every other stage. B1 is Greg's checklist rather than a prompt, because it creates accounts and keys that only he can create.
+
+Live mode differs from the stages before it in three ways, and every prompt below relies on AGENTS.md, "Live mode", for the rules. It talks to real services, so a mistake can leak a key or spend money. It is a spike, so what the agent finds out matters as much as what it builds, and every surprise goes in docs/issues.csv. And the scripted demo must behave exactly as it does today, so the existing tests are the guard, and none of them changes.
+
+### B1: Greg's checklist
+
+Do the first part before live mode stage 1 starts, and each later part before the stage that needs it.
+
+**Before stage 1 (B2)**
+
+1. Merge PR #38 and the live mode documents branch, so main holds spec 0.59 and fixtures 3.58.
+2. Create a Supabase project on the free plan, in a US West region, named for the prototype, such as "mvp-live-mode". Keep the database password in your password manager.
+3. From the project's API settings, copy the project URL, the public key and the secret key. Older projects call the last two the anon key and the service role key.
+4. In Netlify, under Site configuration and Environment variables, add `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` with the URL and the public key, and `SUPABASE_URL` and `SUPABASE_SECRET_KEY` with the URL and the secret key. Never give the secret key a `VITE_` name, because Vite puts every `VITE_` value into the browser.
+5. Put the same four lines in a `.env` file at the repository root. Git ignores it, and the build agent never reads it.
+6. When stage 1's plan asks to install `@supabase/supabase-js` and `netlify-cli`, approve both, then run `npx netlify login` and `npx netlify link` once in a terminal, so the Netlify functions run on your machine with the site's variables.
+7. Each stage writes its tables and rules as SQL files in `supabase/migrations/`. Open each new file, read it, and run it in Supabase's SQL editor, in the order of the file names.
+
+**Before stage 2 (B3)**
+
+1. In Supabase's Authentication settings, turn off new sign-ups, so only accounts you create can sign in.
+2. Create the test accounts in Authentication, Users: one for Charlotte and one for Edward, each with an email alias you control, such as yours with "+charlotte" before the @, and a password from your password manager. Write their user IDs into the household seed script when stage 2 asks for them. No account holds a real child's details.
+
+**Before stage 4 (B5)**
+
+1. In the Anthropic Console, make a workspace for live mode, set its monthly spend limit, and create an API key in it.
+2. Add `ANTHROPIC_API_KEY` to Netlify and `.env`, `COACH_MODEL` with the model you choose, such as `claude-sonnet-5-5`, and `COACH_DAILY_LIMIT_USD` with the most the coach may spend in a day, such as `3`.
+
+**Before stage 5 (B6)**
+
+1. Create a Google Cloud project, enable the Google Calendar API, and set up the OAuth consent screen as External, left in Testing, with the team's Google accounts as test users.
+2. Create an OAuth client for a web application, with `http://localhost:8888` and the Netlify site's address as authorized origins and the redirect addresses stage 5's plan gives you.
+3. Add `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` to Netlify and `.env`. Connect only a calendar made for testing, never your own.
+
+**Before stage 6 (B7)**
+
+1. Choose the maps service, create its key with a daily quota, and add it under the name stage 6's plan gives.
+
+### Live mode stage 1: the data interface and the database
+
+```text
+This session builds live mode stage 1, the line "B2, C90: the data interface and the database" under "Next: live mode" in docs/backlog.md.
+
+Read these before anything else:
+- AGENTS.md, "Live mode", and the rules it points to.
+- docs/spec.md section 21 (Live mode) in full, section 15 (Demo controls), section 16 (Data model) and section 17 (Technical stack).
+- docs/story-fixtures.md section 4, "Demo controls", and Appendix B item 158.
+- The rows B1, B2 and C90 in docs/issues.csv.
+- src/demo/session.js, src/components/Demo/DebugMenu.jsx and src/copy/demo.js.
+
+Live mode sits beside the scripted demo. This stage puts one data interface between the household session and where its state comes from. The scripted source does exactly what the session does today, reading the seed, and the live source reads and writes a test household in Supabase. No screen may know which source is in use. Write the interface in src/live/ so that a later stage can add requests, the coach and the calendar to it without touching the screens.
+
+Create the tables households and plans, with row-level security turned on, as SQL files in supabase/migrations/ that Greg applies by hand. Until stage 2 adds sign-in, row-level security allows nothing from the browser, and a Netlify function using SUPABASE_SECRET_KEY reads and writes the one test household named in an environment variable. Seeding writes the scripted state of C-01 into plans. Reset and a jump in the switcher re-seed it after the confirmation in fixtures section 4. Writes are debounced so a burst of taps is one write.
+
+The debug menu's choice reads "Scripted demo · Live mode", with the words from fixtures section 4 and nothing else. Live mode is off whenever the prototype loads. If the database can't be reached, show the fixtures' line and its button. Change the two code comments C90 names so they no longer say Alpha 2.
+
+Add npm scripts for running the Netlify functions locally, such as "dev:live": "netlify dev", and write .env.example listing every variable name with no values. Never read .env. Two packages are new, @supabase/supabase-js and netlify-cli as a dev dependency, so name them in the plan for Greg to approve.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the interface's functions, which session actions write to the database and when, the SQL for both tables with their policies, the functions and the variables each one reads, and how the scripted path stays unchanged.
+
+When the work is done, commit with npm run check && git commit. Every existing test must pass without being changed, because that is the proof the scripted demo still behaves as before. Add tests for the interface with the live source replaced by a fake. Then, with Greg's .env in place, run npm run dev:live, switch to live mode, add an item in the game plan, reload, and show that it is still there, then reset and show that it is gone.
+
+End the stage with the commands you ran and their output, the SQL files for Greg to apply, a screenshot of the debug menu in each state, what you saw on reload and reset, and the issue rows you added, including anything about the data model the technical lead should know.
+```
+
+### Live mode stage 2: test accounts and permissions
+
+```text
+This session builds live mode stage 2, the line "B3: test accounts and permissions" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", docs/spec.md sections 4, 9 and 21, fixtures section 4, "Demo controls", the rows B1 and B3 in docs/issues.csv, and the code stage 1 added in src/live/ and supabase/migrations/.
+
+Add sign-in to live mode from the debug menu with Supabase Auth, using the test accounts Greg created, and the words in fixtures section 4. Add the household_members and requests tables as section 21 describes, and replace stage 1's function-only access with row-level security: a parent reads and writes her household's plan, an adult reads the households they belong to, and an adult reads only the requests sent to them. Seed a second test household of Edward's own, so the same adult belongs to two households and sees different things in each. Stage 1's function that used the secret key for the browser's reads and writes goes away.
+
+Write tests that run against the policies, signed in as each account, and show that Edward can't read Charlotte's plan, can read a request she sent him, can't read one she sent someone else, and sees his own household's plan in full. If a rule can't be expressed in row-level security, don't work around it in the browser. Write it in docs/issues.csv as a finding for the technical lead and stop.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the SQL for every table and policy, each test and what it proves, and what the debug menu shows signed out and signed in.
+
+When the work is done, commit with npm run check && git commit. Sign in as Charlotte in one browser and Edward in another and show what each can load. End the stage with the commands you ran and their output, the SQL files for Greg to apply, the policy tests' results, screenshots of both browsers, and the issue rows you added.
+```
+
+### Live mode stage 3: live requests between two devices
+
+```text
+This session builds live mode stage 3, the line "B4: live requests between two devices" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", docs/spec.md sections 9 and 21, the moments C-02 and C-04 in docs/story-fixtures.md with their parts of section 4, the row B4 in docs/issues.csv, and the code stages 1 and 2 added.
+
+In live mode, a request Charlotte sends, starting with C-02's request to Edward and C-04's library run, is written to the requests table with exactly what she sent. Edward, signed in on another device, sees it as the request card spec section 9 describes, and his "Yes, I can" or "No, I can't" reaches Charlotte's plan through Supabase Realtime without a reload, with the status and words section 4 gives. View as is hidden in live mode. A request for someone without MVP gets a row in request_links with a token made from at least 128 random bits and an expiry, and a Netlify function exchanges an unexpired token for that one request and nothing else, which the existing single web page then shows. A text message hands off to the phone's Messages app through an sms: link with the message and the link filled in. MVP sends nothing itself.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the tables and policies it adds, how a request moves through its statuses, the function for the web page and what it refuses, and how the realtime subscription starts and stops.
+
+When the work is done, commit with npm run check && git commit. Play C-02 with Charlotte on a laptop and Edward on Greg's phone, through the Netlify deploy preview, and show the answer arriving. Show that an expired or altered token gets nothing. End the stage with the commands you ran and their output, screenshots of both devices before and after the answer, the SQL files for Greg to apply, and the issue rows you added.
+```
+
+### Live mode stage 4: the live coach
+
+```text
+This session builds live mode stage 4, the line "B5: the live coach" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", and rules 7, 8, 10 and 15. Read docs/spec.md sections 6, 7, 14 and 21, docs/story-fixtures.md section 2 and the moments C-01, C-03a, C-08 and C-08b, the row B5 in docs/issues.csv, and the code the earlier stages added.
+
+Wire the debug menu's live mode to a live coach through netlify/functions/coach.js. The function checks that the caller is a signed-in test account, reads the model from COACH_MODEL, and refuses calls once the day's cost passes COACH_DAILY_LIMIT_USD, showing the fixtures' line for the limit. Put the model behind one coach interface in src/live/, so changing provider changes one file. Build the coach's instructions from spec section 14 and fixtures section 2, and give it the household's plan and the children's facts from the plan document, never a chat, a group post or a reply.
+
+What she types or photographs in the capture bar on Today, the Coach tab or the game plan comes back as a read-back in the shape section 7 gives, with each item it adds marked Suggested, a source link to the capture, and a note of how sure the coach is. A question on the Coach tab comes back as an answer under section 14, with the family details it used. Run the voice check on every live line and log each call to coach_calls with its kind, tokens, cost, time taken and voice check result, and never its text. A line that fails the voice check still shows. A slow or failed call keeps the thinking dots for up to 20 seconds, then shows the capture failure words.
+
+Add a script that sends the captures in Charlotte's fixtures through the live coach and writes a report of how each read-back differs from what the fixtures expect. Name the new package, @anthropic-ai/sdk, in the plan for Greg to approve.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the function's checks in order, the shape of what it returns, how the coach's instructions are built and what they include and leave out, and how cost is counted.
+
+When the work is done, commit with npm run check && git commit. Run the report script and play C-01's newsletter and C-08b's question in live mode. End the stage with the commands you ran and their output, the report, the cost of each call you made, screenshots of a read-back and an answer, and the issue rows you added, including every kind of mistake the live coach made.
+```
+
+### Live mode stage 5: a test Google Calendar, read-only
+
+```text
+This session builds live mode stage 5, the line "B6: a test Google Calendar, read-only" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", and rules 2 and 4. Read docs/spec.md sections 7 and 21, fixtures section 4, "Demo controls", the row B6 in docs/issues.csv, and the code the earlier stages added.
+
+Connect a test Google Calendar to Charlotte's test account from the debug menu, read-only, through Google's OAuth in testing mode, with the token kept server-side and the client secret only in a Netlify function. Read the events of the current real week and place each on the same weekday and time in the demo week, as section 21 describes, with the calendar mark. An event that runs into the plan is marked as a conflict, as section 7 says. MVP never writes to the calendar, and its scope is read-only.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the OAuth flow step by step with the redirect addresses Greg needs to enter, where the token is stored and who can read it, and how each kind of event is placed in the demo week.
+
+When the work is done, commit with npm run check && git commit. Connect a test calendar holding a one-off event, a recurring event, an all-day event and an event with no place, and show what each became. End the stage with the commands you ran and their output, screenshots, and an issue row for each kind of event that didn't map cleanly.
+```
+
+### Live mode stage 6: drive times
+
+```text
+This session builds live mode stage 6, the line "B7: drive times" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", docs/spec.md section 5 on leaving times and section 21, the row B7 in docs/issues.csv, and the code the earlier stages added. Greg has chosen the maps service and added its key.
+
+In live mode, leaving times use drive times from the maps service between the places in the plan, under the rule in section 5, through a Netlify function that caches each pair of places for the session and logs each call's cost to coach_calls. The scripted demo keeps its fixed values.
+
+Before you change any code, write a plan and wait for my review of it. When the work is done, commit with npm run check && git commit, show a leaving time that changed and why, and end the stage with the commands you ran and their output, the cost of the calls, and the issue rows you added.
+```
+
+**Why live mode is shaped this way.** Each stage answers one question the beta has to answer, in the order the architecture document ranks them: whether one data interface can carry both sources, whether the permissions hold across households, how requests feel between two real people, how a live coach behaves and what it costs, how untidy real calendars are, and what real drive times change. Every stage ends with findings for the technical lead as well as code, because the lead may keep or discard the code, and the findings are what carries over.
+
+---
+
+## The weekend stage: the weekend Charlotte is away
 
 Y19 and Y5 landed on November 23, 2026, and Greg accepted starting point C as drawn (Y14), so this prompt is ready to run. Edward's view after he answers, frame 3160:16646, keeps an older layout that Greg accepted for now (Y20), so the agent builds it as drawn.
 
 ```text
-This session builds Alpha 2, the weekend Charlotte is away. Its lines are under "Alpha 2: The weekend Charlotte is away" in docs/backlog.md.
+This session builds the weekend stage, the weekend Charlotte is away. Its lines are under "The weekend stage: the weekend Charlotte is away" in docs/backlog.md.
 
 Read these before anything else:
 - docs/spec.md section 20 (The playbook) in full, and Appendix B for F37.
@@ -333,18 +480,19 @@ End the stage with the commands you ran and their output, screenshots of each mo
 Run this in a new session, separate from the build session, once the stage reports that it is done. Replace the stage name and the first commit of the stage.
 
 ```text
-Review Stage {N} of Alpha 1, {stage name}, before Greg's review. You did not write this code, and you should judge it only against what it was asked to do.
+Review {stage name} of the alpha, such as "Stage 6" or "live mode stage 2", before Greg's review. You did not write this code, and you should judge it only against what it was asked to do.
 
 Read the stage's lines in docs/backlog.md, the spec sections they name, AGENTS.md, and the diff from commit {first commit of the stage} to HEAD.
 
 Report only gaps that affect correctness or the stated requirements:
 - a backlog line that isn't fully built;
 - behavior that contradicts the spec;
-- a word or value on screen that doesn't appear in docs/story-fixtures.md;
+- a word or value on screen that doesn't appear in docs/story-fixtures.md, apart from the live coach's own lines in live mode;
 - a design value that doesn't come from src/tokens.css;
 - a break of any rule in AGENTS.md under "Rules that must never be broken";
 - a check, test or script that was changed in a way that weakens it;
 - anything built that the spec puts out of scope.
+- in a live mode stage, a secret key that could reach the browser, a Netlify function that doesn't check the caller, a table without row-level security, a path that passes chat or group text to the coach, or a change to how the scripted demo behaves.
 
 Don't report style preferences, possible refactors or tests for cases that can't happen, because chasing those adds code the prototype doesn't need. For each gap, give the file and line, the requirement it misses, and where that requirement is written. If you find nothing that meets this bar, say so.
 ```
