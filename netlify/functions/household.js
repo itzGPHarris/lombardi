@@ -84,7 +84,7 @@ export function makeHandler({ env = process.env, client } = {}) {
         const { data: current, error: readError } = await db.from('plans').select('version').eq('household_id', row.id).maybeSingle();
         if (readError) throw readError;
         // Last write wins in stage 1, because one browser writes at a time. The version goes up on
-        // every write, so stage 4 can refuse a stale write when two adults write.
+        // every write, so stage 3 (B4) can refuse a stale write when two adults write.
         const version = (current?.version ?? 0) + 1;
         const { error } = await db.from('plans')
           .upsert({ household_id: row.id, document: body.document, version, updated_at: new Date().toISOString() }, { onConflict: 'household_id' });
