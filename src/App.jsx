@@ -33,11 +33,17 @@ import { householdById } from './demo/households.js';
 import { seedWithDraft } from './demo/onboarding.js';
 import { teamView } from './demo/tabs.js';
 import { initialSession, sessionReducer } from './demo/session.js';
+import { withLiveMode } from './live/reducer.js';
+import { useDataSource } from './live/useDataSource.js';
 import { settings, tabs } from './copy/navigation.js';
 
 // Root: the household session, tab routing, the pages opened inside a tab, the recipient's side
 // through View as, and the presenter's controls.
 const PHONE_FRAME_MESSAGE = 'mvp-phone-frame';
+
+// The household session's reducer with live mode's two actions around it (spec §21). Every action the
+// scripted demo uses passes straight through to sessionReducer.
+const reducer = withLiveMode(sessionReducer);
 
 // A page opened inside a tab, by its kind (spec §2): each has Back and returns to where she was.
 function Page({ page }) {
@@ -90,7 +96,9 @@ function useScrollMemory(stack, memory) {
 }
 
 export default function App({ start = {}, embedded = false }) {
-  const [session, dispatch] = useReducer(sessionReducer, start, initialSession);
+  const [session, dispatch] = useReducer(reducer, start, initialSession);
+  // Where the household's state comes from: the seed, or the database in live mode (spec §21).
+  const data = useDataSource(session, dispatch);
   // Her first board shows the plan she kept at the end of the draft (spec §3, issue O46).
   const stored = householdById(session.householdId);
   const household = useMemo(
@@ -164,7 +172,7 @@ export default function App({ start = {}, embedded = false }) {
       </PageFade>
       {!session.viewAs && !session.onboarding && <Arrival arrival={session.arrival} dispatch={dispatch} />}
       {session.switcherOpen && (
-        <HouseholdSwitcher session={session} dispatch={dispatch} household={household} embedded={embedded} onPhoneFrame={setPhoneFrame} />
+        <HouseholdSwitcher session={session} dispatch={dispatch} household={household} embedded={embedded} onPhoneFrame={setPhoneFrame} data={data} />
       )}
     </NavigationContext.Provider>
     </SessionContext.Provider>

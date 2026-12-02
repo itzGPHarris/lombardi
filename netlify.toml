@@ -4,3 +4,16 @@
 
 [build.environment]
   NODE_VERSION = "22.13.1"
+
+# Live mode's functions (spec §21). Debug only, and in stage 1 they answer only under netlify dev.
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+
+# npm run dev:live runs `netlify dev`, which serves Vite and the functions together on one port and
+# loads the variables from the linked Netlify site.
+[dev]
+  framework = "#custom"
+  command = "npm run dev"
+  targetPort = 5173
+  port = 8888

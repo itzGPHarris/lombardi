@@ -5,7 +5,7 @@ import { charlottesWeek, weekendAway } from '../copy/demo.js';
 // Charlotte's week and the weekend she is away, then under each day, and each row read as its time
 // and its title. Everything is worked out from the seed, so there is no second list to keep.
 
-// A moment opens only once the seed holds its state. Until then it reads Coming soon, so Alpha 2's
+// A moment opens only once the seed holds its state. Until then it reads Coming soon, so the weekend stage's
 // moments open by themselves when the seed writes them.
 export function momentAvailable(seed, momentId) {
   return Boolean(seed.moments.find((moment) => moment.id === momentId)?.state);

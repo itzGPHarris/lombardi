@@ -29,7 +29,13 @@ The prototype deploys to Netlify from `main`.
 
 ## Live mode
 
-Live mode (spec §21) is for the team, never for a presented demo. It runs the alpha against a Supabase database with test accounts and row-level security, live requests between two devices, a live coach, a test Google Calendar and drive times, and it is built in the stages under "Next: live mode" in `docs/backlog.md`. To run it locally, copy `.env.example` to `.env`, fill in the values Greg's checklist in `docs/stage-prompts.md` describes, and run `npm run dev:live`, which serves the app with its Netlify functions. Each stage's SQL is in `supabase/migrations/`, applied by hand in Supabase's SQL editor. Secret keys live only in Netlify's environment variables and in `.env`, which git ignores. Turn live mode on from the debug menu in the household switcher, and sign in as one of the test accounts. Only invented data goes into live mode.
+Live mode (spec §21) is for the team, never for a presented demo. It runs the alpha against a Supabase database with test accounts and row-level security, live requests between two devices, a live coach, a test Google Calendar and drive times, and it is built in the stages under "Next: live mode" in `docs/backlog.md`. Only invented data goes into live mode.
+
+To run it locally, log in to Netlify and link this folder to the site once with `npx netlify login` and `npx netlify link`, then run `npm run dev:live`, which serves the app and its Netlify functions together at http://localhost:8888 with the variables from the linked site. `.env.example` lists every variable name. Secret keys live only in Netlify's environment variables and in `.env`, which git ignores, and only the two `VITE_` names ever reach the browser. Each stage's SQL is in `supabase/migrations/`, applied by hand in Supabase's SQL Editor in the order of the file names.
+
+Turn live mode on from the debug menu in the household switcher. The prototype always loads in the scripted demo, so choose live mode again after a reload. The first time, live mode seeds a test household at C-01, and after that it opens the household where it was left. In live mode a jump or Reset asks before it starts the moment again, because it clears what was written. In stage 1 there is no sign-in yet, so the household function answers only under `netlify dev` and live mode can't reach the database on the deployed site. Stage 2 adds the test accounts.
+
+The data interface is in `src/live/`: `source.js` describes it, `scriptedSource.js` reads the seed, `liveSource.js` reads and writes through `netlify/functions/household.js`, and `document.js` is the saved document's shape, which the browser and the function share.
 
 ## Presenting it
 

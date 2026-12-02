@@ -10,8 +10,17 @@ export const reset = 'Reset';
 export const debugMenu = 'Debug menu';
 export const currentMoment = 'Current moment';
 export const demoTime = 'Demo time';
-export const scriptedResponses = 'Scripted responses';
-export const liveModel = 'A live model';
+// How the demo runs, and live mode's words (spec §21). Stage 1 has no sign-in, so the "Sign in as"
+// buttons and the signed-in rows arrive with stage 2.
+export const scriptedDemo = 'Scripted demo';
+export const liveMode = 'Live mode';
+export const liveModeLine = 'Live mode uses the team\'s test accounts and invented data only.';
+export const startAgainTitle = 'Start this moment again?';
+export const startAgainLine = 'This clears everything written to this household in live mode.';
+export const startAgain = 'Start it again';
+export const keepWritten = 'Keep what\'s written';
+export const unreachableLine = 'Live mode can\'t reach the database right now.';
+export const returnToScripted = 'Return to the scripted demo';
 export const close = 'Close';
 export const charlottesWeek = "Charlotte's week";
 export const weekendAway = 'The weekend Charlotte is away';

@@ -2,9 +2,11 @@ import { datelineParts, formatDateline, formatTime } from '../../demo/calendar.j
 import * as words from '../../copy/demo.js';
 import styles from './Demo.module.css';
 
-// The debug menu (spec §15): the current moment and demo time, and the coach's source. The live
-// model is never on in a presented demo, and it is not wired until its Netlify function exists.
-export default function DebugMenu({ session, household, onCoachMode }) {
+// The debug menu (spec §15, §21): the current moment and demo time, and how the demo runs, as the
+// scripted demo or live mode. Live mode is never on in a presented demo (AGENTS.md rule 15), and
+// the prototype always loads in the scripted demo. Its words are from fixtures section 4, "Demo
+// controls".
+export default function DebugMenu({ session, household, data }) {
   const parts = datelineParts(session.now, household.seed.meta.demoWeekStart);
   return (
     <section className={styles.section}>
@@ -14,9 +16,16 @@ export default function DebugMenu({ session, household, onCoachMode }) {
         <div><dt>{words.demoTime}</dt><dd>{formatDateline(parts)}, {formatTime(session.now.time)}</dd></div>
       </dl>
       <div className={styles.row}>
-        <button type="button" className={styles.choice} aria-pressed={session.coachMode === 'scripted'} onClick={() => onCoachMode('scripted')}>{words.scriptedResponses}</button>
-        <button type="button" className={styles.choice} aria-pressed={session.coachMode === 'live'} onClick={() => onCoachMode('live')}>{words.liveModel}</button>
+        <button type="button" className={styles.choice} aria-pressed={!data.live} onClick={data.live ? data.returnToScripted : undefined}>{words.scriptedDemo}</button>
+        <button type="button" className={styles.choice} aria-pressed={data.live} onClick={data.live ? undefined : data.chooseLive}>{words.liveMode}</button>
       </div>
+      {data.live && data.status === 'unreachable' && (
+        <>
+          <p className={styles.line}>{words.unreachableLine}</p>
+          <button type="button" className={styles.secondary} onClick={data.returnToScripted}>{words.returnToScripted}</button>
+        </>
+      )}
+      {data.live && data.status !== 'unreachable' && <p className={styles.line}>{words.liveModeLine}</p>}
     </section>
   );
 }
