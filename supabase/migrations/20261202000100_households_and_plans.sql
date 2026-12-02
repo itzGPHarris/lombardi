@@ -28,7 +28,7 @@ create table public.plans (
   -- The household's session state as one document: the moment, the steps played and what she has
   -- done there (src/live/document.js). Not a copy of the seed.
   document     jsonb not null,
-  -- Goes up on every write. Stage 1 is last-write-wins; stage 4 uses it to refuse a stale write.
+  -- Goes up on every write. Stage 1 is last-write-wins; stage 3 (B4) uses it to refuse a stale write.
   version      integer not null default 1,
   updated_at   timestamptz not null default now()
 );
