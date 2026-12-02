@@ -7,7 +7,9 @@ import seed from '../../src/data/households/charlotte.json';
 // Each test signs in as a test account with the publishable key, exactly as the browser does, and
 // asks for what that adult should and should not see. Run with `npm run test:policies` after
 // applying supabase/migrations/. It needs VITE_SUPABASE_URL, VITE_SUPABASE_PUBLISHABLE_KEY and the
-// four LIVE_ variables in .env, and it deletes every request it creates.
+// test accounts' LIVE_CHARLOTTE_EMAIL, LIVE_CHARLOTTE_PASSWORD, LIVE_EDWARD_EMAIL and
+// LIVE_EDWARD_PASSWORD in the local .env, read only for this run. The app never reads them, and they
+// are not in .env.example or on Netlify (issue B14). It deletes every request it creates.
 //
 // What it writes to the project: Charlotte's plan is written back unchanged (its version goes up),
 // Edward's household gets its C-04 plan if it has none, and two requests are sent and taken back.

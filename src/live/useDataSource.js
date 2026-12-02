@@ -6,7 +6,8 @@ import { householdById } from '../demo/households.js';
 
 // Connects the household session to its data source (spec §21, issues B2 and B3). In the scripted
 // demo it does nothing at all: it calls no source, sets no timer and adds no listener. In live mode
-// it waits for a test account to sign in from the debug menu, then loads that account's household,
+// it opens a session stored in the browser or waits for a test account's email and password from the
+// debug menu, then loads that account's household,
 // seeding it where the household starts when it has no plan yet. It hands every change to what is
 // saved to the source, which debounces the writes, and writes anything queued before the page closes.
 //
@@ -22,10 +23,26 @@ export function useDataSource(session, dispatch, { source: given, auth = default
   const source = given ?? sourceFor(session.coachMode);
   const sourceStatus = useSyncExternalStore(source.onStatus, source.status, source.status);
   const account = useSyncExternalStore(auth.onAccount, auth.account, auth.account);
-  const [signInFailed, setSignInFailed] = useState(false);
+  // Why the last sign-in failed, 'mismatch' or 'unreachable', or null.
+  const [signInError, setSignInError] = useState(null);
+  const [signingIn, setSigningIn] = useState(false);
+  // True while live mode looks for a session stored in the browser, so the form doesn't flash first.
+  const [checking, setChecking] = useState(false);
   const loaded = useRef(false);
   const { householdId } = session;
   const signedIn = live && account !== null;
+
+  // Choosing live mode opens a session stored in the browser without asking for the password, and
+  // shows the form when there is none (spec §21, "Turning it on", issue B14).
+  useEffect(() => {
+    if (!live || auth.account() !== null) return undefined;
+    let cancelled = false;
+    setChecking(true);
+    auth.restore()
+      .catch(() => { if (!cancelled) setSignInError('unreachable'); })
+      .finally(() => { if (!cancelled) setChecking(false); });
+    return () => { cancelled = true; };
+  }, [live, auth]);
 
   // Signing in loads the account's household from the database.
   useEffect(() => {
@@ -65,13 +82,17 @@ export function useDataSource(session, dispatch, { source: given, auth = default
     source.seed(householdId, momentId ?? householdById(householdId).seed.moments[0].id).catch(() => {});
   }, [dispatch, source, householdId]);
 
-  // Choosing live mode in the debug menu shows the test accounts (spec §21, "Turning it on").
+  // Choosing live mode in the debug menu asks for a test account (spec §21, "Turning it on").
   const chooseLive = useCallback(() => dispatch({ type: 'SET_COACH_MODE', mode: 'live' }), [dispatch]);
 
-  // One button for each test account. A refused sign-in shows that live mode can't reach the database.
-  const signIn = useCallback((accountId) => {
-    setSignInFailed(false);
-    auth.signIn(accountId).catch(() => setSignInFailed(true));
+  // The email and password from the debug menu. A wrong one shows the fixtures' line under the form,
+  // and a network failure shows that live mode can't reach the database.
+  const signIn = useCallback((email, password) => {
+    setSignInError(null);
+    setSigningIn(true);
+    auth.signIn(email, password)
+      .catch((error) => setSignInError(error?.kind === 'mismatch' ? 'mismatch' : 'unreachable'))
+      .finally(() => setSigningIn(false));
   }, [auth]);
 
   // Leaving live mode writes anything queued, signs out and returns to the seed at the current moment.
@@ -79,11 +100,22 @@ export function useDataSource(session, dispatch, { source: given, auth = default
     const written = source.flush();
     source.reset();
     loaded.current = false;
-    setSignInFailed(false);
+    setSignInError(null);
     Promise.resolve(written).finally(() => auth.signOut());
     dispatch({ type: 'RETURN_TO_SCRIPTED' });
   }, [dispatch, source, auth]);
 
-  const status = live && signInFailed ? 'unreachable' : sourceStatus;
-  return { live, status, account: live ? account : null, chooseLive, signIn, startAgain, returnToScripted };
+  const status = live && signInError === 'unreachable' ? 'unreachable' : sourceStatus;
+  return {
+    live,
+    status,
+    account: live ? account : null,
+    checking: live && checking,
+    signingIn,
+    signInMismatch: live && signInError === 'mismatch',
+    chooseLive,
+    signIn,
+    startAgain,
+    returnToScripted,
+  };
 }
