@@ -5,7 +5,7 @@ import styles from './SteamStars.module.css';
 
 // The steam stars (spec §19, "Motion"; splash 2853:12205). Three small stars rise from the mark like
 // steam, a third of a loop apart, so one is always rising, and they keep moving wherever they appear.
-// One component, because Alpha 2 puts the same stars over the brand header on Ruth's web page. The
+// One component, because the weekend stage puts the same stars over the brand header on Ruth's web page. The
 // parent places the layer where the steam leaves the mark; the stars climb from there. Under reduced
 // motion they stand still where each one rests. They are drawn in brand-star, the saffron that
 // nothing else uses, because amber belongs to the coach (spec §19, issue O29).

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '../shared/Icon.jsx';
 import MomentList from './MomentList.jsx';
 import ViewAs from './ViewAs.jsx';
@@ -14,8 +14,19 @@ import styles from './Demo.module.css';
 // moment, shows a moment from the recipient's side, chooses the phone frame, resets the household
 // and holds the debug menu. Play the next step plays the moment's next step when it has no tap of
 // hers, such as a reply arriving, and is unavailable otherwise (spec §15, issue C80).
-export default function HouseholdSwitcher({ session, dispatch, household, embedded, onPhoneFrame }) {
+// In live mode a jump or Reset asks first, because it clears what is written to the household
+// (spec §21). The question takes the panel's place rather than opening a sheet over it, because a
+// sheet never opens another sheet.
+export default function HouseholdSwitcher({ session, dispatch, household, embedded, onPhoneFrame, data }) {
   const panelRef = useRef(null);
+  // The moment she asked to start again, or { reset: true } for Reset, while the question shows.
+  const [asking, setAsking] = useState(null);
+  const jump = (momentId) => (data.live ? setAsking({ momentId }) : dispatch({ type: 'JUMP', momentId }));
+  const reset = () => (data.live ? setAsking({ reset: true }) : dispatch({ type: 'RESET' }));
+  const confirm = () => {
+    data.startAgain(asking.reset ? null : asking.momentId);
+    setAsking(null);
+  };
   useEffect(() => {
     panelRef.current?.focus();
     const onKey = (event) => { if (event.key === 'Escape') dispatch({ type: 'CLOSE_SWITCHER' }); };
@@ -32,6 +43,17 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
             <Icon name="close" />
           </button>
         </header>
+        {asking ? (
+          <section className={styles.section}>
+            <h3 className={styles.sectionTitle}>{words.startAgainTitle}</h3>
+            <p className={styles.line}>{words.startAgainLine}</p>
+            <div className={styles.row}>
+              <button type="button" className={styles.secondary} onClick={confirm}>{words.startAgain}</button>
+              <button type="button" className={styles.secondary} onClick={() => setAsking(null)}>{words.keepWritten}</button>
+            </div>
+          </section>
+        ) : (
+        <>
         <ul className={styles.choices}>
           {households.map((item) => (
             <li key={item.id}>
@@ -46,7 +68,7 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
             </li>
           ))}
         </ul>
-        <MomentList seed={household.seed} current={session.momentId} onJump={(momentId) => dispatch({ type: 'JUMP', momentId })} />
+        <MomentList seed={household.seed} current={session.momentId} onJump={jump} />
         <ViewAs household={household} current={session.viewAs} onChoose={(person) => dispatch({ type: 'VIEW_AS', person })} />
         <PhoneFrameControl on={session.phoneFrame || embedded} onChange={onPhoneFrame} />
         <section className={styles.section}>
@@ -58,9 +80,11 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
           >
             {words.playNextStep}
           </button>
-          <button type="button" className={styles.secondary} onClick={() => dispatch({ type: 'RESET' })}>{words.reset}</button>
+          <button type="button" className={styles.secondary} onClick={reset}>{words.reset}</button>
         </section>
-        <DebugMenu session={session} household={household} onCoachMode={(mode) => dispatch({ type: 'SET_COACH_MODE', mode })} />
+        <DebugMenu session={session} household={household} data={data} />
+        </>
+        )}
       </section>
     </div>
   );
