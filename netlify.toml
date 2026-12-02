@@ -5,7 +5,7 @@
 [build.environment]
   NODE_VERSION = "22.13.1"
 
-# Live mode's functions (spec §21). Debug only, and in stage 1 they answer only under netlify dev.
+# Live mode's functions (spec §21). Debug only. The sign-in function answers only under netlify dev.
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"

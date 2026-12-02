@@ -13,6 +13,7 @@
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:policies": "vitest run --config vitest.policies.config.js",
     "lint": "eslint . --max-warnings 0",
     "voicecheck": "node scripts/voicecheck.mjs",
     "check": "npm run lint && npm run voicecheck -- --require-content && npm test && npm run build"

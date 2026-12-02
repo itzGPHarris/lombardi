@@ -10,11 +10,14 @@ export const reset = 'Reset';
 export const debugMenu = 'Debug menu';
 export const currentMoment = 'Current moment';
 export const demoTime = 'Demo time';
-// How the demo runs, and live mode's words (spec §21). Stage 1 has no sign-in, so the "Sign in as"
-// buttons and the signed-in rows arrive with stage 2.
+// How the demo runs, and live mode's words (spec §21). {person} is the test account's name, such
+// as Charlotte. "Connect a test Google Calendar" arrives with live mode stage 5 (issue B6).
 export const scriptedDemo = 'Scripted demo';
 export const liveMode = 'Live mode';
 export const liveModeLine = 'Live mode uses the team\'s test accounts and invented data only.';
+export const signInAs = 'Sign in as {person}';
+export const signedInAs = 'Signed in as {person}';
+export const signOutAndReturn = 'Sign out and return to the scripted demo';
 export const startAgainTitle = 'Start this moment again?';
 export const startAgainLine = 'This clears everything written to this household in live mode.';
 export const startAgain = 'Start it again';
