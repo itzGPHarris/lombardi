@@ -67,6 +67,8 @@
 .facts dt { font: var(--text-meta); color: var(--ink-muted); }
 .facts dd { margin: 0; font: var(--text-meta); color: var(--ink-primary); }
 .line { margin: 0; font: var(--text-body); letter-spacing: var(--text-body-tracking); color: var(--ink-secondary); }
+/* Live mode's sign-in form: Email, Password, the wrong-password line and Sign in (issue B14). */
+.form { display: flex; flex-direction: column; gap: var(--space-16); }
 
 /* The phone frame at desktop widths */
 .phoneStage { display: flex; align-items: center; justify-content: center; min-height: 100dvh; padding: var(--space-24); background: var(--bg-canvas); }
