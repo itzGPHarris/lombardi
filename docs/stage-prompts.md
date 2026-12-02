@@ -328,6 +328,10 @@ Do the first part before live mode stage 1 starts, and each later part before th
 1. In Supabase's Authentication settings, turn off new sign-ups, so only accounts you create can sign in.
 2. Create the test accounts in Authentication, Users: one for Charlotte and one for Edward, each with an email alias you control, such as yours with "+charlotte" before the @, and a password from your password manager. Write their user IDs into the household seed script when stage 2 asks for them. No account holds a real child's details.
 
+**After stage 2b (B14)**
+
+1. Once stage 2b is merged, take the four `LIVE_` lines out of your local `.env`, because nothing reads them any more. Keep the two test accounts' passwords in your password manager, which fills them in the debug menu on the laptop and on your phone.
+
 **Before stage 4 (B5)**
 
 1. In the Anthropic Console, make a workspace for live mode, set its monthly spend limit, and create an API key in it.
@@ -386,12 +390,28 @@ Before you change any code, write a plan and wait for my review of it. The plan 
 When the work is done, commit with npm run check && git commit. Sign in as Charlotte in one browser and Edward in another and show what each can load. End the stage with the commands you ran and their output, the SQL files for Greg to apply, the policy tests' results, screenshots of both browsers, and the issue rows you added.
 ```
 
+### Live mode stage 2b: password sign-in
+
+```text
+This session builds live mode stage 2b, the line "B14: password sign-in, so the deploy preview and a phone can sign in" under "Next: live mode" in docs/backlog.md.
+
+Read AGENTS.md, "Live mode", docs/spec.md section 21, "Turning it on" and standing decision 5, fixtures section 4, "Demo controls", and Appendix B item 159, the rows B13 and B14 in docs/issues.csv, and the code stage 2 added in src/live/ and netlify/functions/.
+
+Replace stage 2's one-tap sign-in with an email and a password. In live mode, before signing in, the debug menu shows the line, the fields Email and Password and the button Sign in, with the words from fixtures section 4 and nothing else. The browser signs in to Supabase Auth itself with signInWithPassword and the publishable key. The fields carry the autocomplete values a password manager needs, username and current-password, and the text she types is Body large, as AGENTS.md rule 17 requires. A wrong email or password shows "That email and password don't match a test account.", and a network failure shows the existing line that live mode can't reach the database. The session stays in the browser's storage, so a reload returns to the scripted demo as always and choosing live mode again loads the household without asking for the password. Choosing the scripted demo, or Sign out and return to the scripted demo, signs out. Signed in, the menu shows "Signed in as" and the name from the account's household_members row.
+
+Delete netlify/functions/sign-in.js and its test, and take the four LIVE_ names out of .env.example and the README. No function and no environment variable may hold a password afterwards. Nothing else about the policies changes, and the policy tests keep reading the test accounts' credentials from the local .env only for the test run.
+
+Before you change any code, write a plan and wait for my review of it. The plan should give the debug menu's states, where the session is stored and when it ends, and the files it deletes.
+
+When the work is done, commit with npm run check && git commit. Sign in as Charlotte on the Netlify deploy preview in a laptop browser and as Edward on Greg's phone, and show each household loading, a wrong password showing its line, and a reload that returns to the scripted demo and then opens live mode without the password. End the stage with the commands you ran and their output, screenshots of the debug menu in each state on both devices, and the issue rows you added.
+```
+
 ### Live mode stage 3: live requests between two devices
 
 ```text
 This session builds live mode stage 3, the line "B4: live requests between two devices" under "Next: live mode" in docs/backlog.md.
 
-Read AGENTS.md, "Live mode", docs/spec.md sections 9 and 21, the moments C-02 and C-04 in docs/story-fixtures.md with their parts of section 4, the row B4 in docs/issues.csv, and the code stages 1 and 2 added.
+Read AGENTS.md, "Live mode", docs/spec.md sections 9 and 21, the moments C-02 and C-04 in docs/story-fixtures.md with their parts of section 4, the row B4 in docs/issues.csv, and the code stages 1, 2 and 2b added. Both devices sign in with the password sign-in stage 2b built.
 
 In live mode, a request Charlotte sends, starting with C-02's request to Edward and C-04's library run, is written to the requests table with exactly what she sent. Edward, signed in on another device, sees it as the request card spec section 9 describes, and his "Yes, I can" or "No, I can't" reaches Charlotte's plan through Supabase Realtime without a reload, with the status and words section 4 gives. View as is hidden in live mode. A request for someone without MVP gets a row in request_links with a token made from at least 128 random bits and an expiry, and a Netlify function exchanges an unexpired token for that one request and nothing else, which the existing single web page then shows. A text message hands off to the phone's Messages app through an sms: link with the message and the link filled in. MVP sends nothing itself.
 
