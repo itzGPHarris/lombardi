@@ -1,8 +1,10 @@
 # **Most Valuable Parent (Lombardi): Product specification**
 
-*Investor prototype · Version 0.59 · December 1, 2026*
+*Investor prototype · Version 0.60 · December 2, 2026*
 
 ## **Summary of this version**
+
+Version 0.60 follows story fixtures 3.59 and Greg's decision on December 2, 2026 that live mode signs in with an email and a password typed into the debug menu, so it can sign in on the deploy preview and on a phone. The browser signs in to Supabase Auth itself, no function or environment variable holds a password, and the session stays in the browser across a reload until she signs out or chooses the scripted demo (§21, issue B14).
 
 Version 0.59 follows story fixtures 3.58 and Greg's decision on December 1, 2026 to build a live mode beside the scripted demo, ahead of the other three households, so the team can learn how MVP behaves with real accounts, a database and a live coach before the engineer is hired. New section 21 sets out what live mode covers, the data model for the spike, its rules and what stays out of it (F41, issues B1 to B7). The debug menu's choice becomes the switch between the scripted demo and live mode (§15), and §17 and §18 follow. The version also retires the names Alpha 1 and Alpha 2, because there is only one alpha, built in stages (issue C90).
 
@@ -1888,7 +1890,7 @@ There are no frames for this section. Live mode uses the screens the scripted de
 | ----- | ----- | ----- | ----- |
 | Data interface | One interface sits between the household session and where its state comes from. The scripted source reads the seed as the prototype does today, and the live source reads and writes the database. No screen knows which one is in use. | None | B2 |
 | Database | Holds each test household's plan, its adults and the requests between them, so a change survives a reload and reaches another signed-in adult. | Supabase, hosted Postgres | B2 |
-| Accounts | One test account for each adult the demo needs, starting with Charlotte and Edward. Signing in happens in the debug menu, and onboarding stays scripted. | Supabase Auth | B3 |
+| Accounts | One test account for each adult the demo needs, starting with Charlotte and Edward. Signing in happens in the debug menu with the account's email and password, and onboarding stays scripted. | Supabase Auth | B3, B14 |
 | Permissions | Row-level security in the database, so an adult reads only the households they belong to, and in each one only what a parent sent them. One adult can belong to more than one household. | Supabase row-level security | B3 |
 | Requests | A request Charlotte sends reaches Edward's own signed-in browser as a card, and his answer reaches her plan without a reload. Someone without MVP opens the single web page from a link that can't be guessed and that expires. A text message is handed to the phone's own Messages app with the link filled in, so it comes from her number. | Supabase Realtime and an `sms:` link | B4 |
 | The coach | What she types or photographs in the capture bar, and her questions on the Coach tab, go to a model through a Netlify function. The coach reads back what it found, adds items as Suggested with a source link and a note of how sure it is, and answers questions. | Anthropic's API, with the model named in an environment variable | B5 |
@@ -1897,7 +1899,7 @@ There are no frames for this section. Live mode uses the screens the scripted de
 
 ## **Behavior notes**
 
-* **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks which test account to sign in as and then loads that account's household from the database. Choosing the scripted demo signs out and returns to the seed at the current moment. The prototype always loads in the scripted demo.
+* **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks for a test account's email and password, which the password manager fills, and then loads that account's household from the database. The browser signs in to Supabase Auth itself with the publishable key, so no Netlify function and no environment variable holds a password, and a wrong email or password shows the line in fixtures section 4. The session stays in the browser's storage, so a reload returns to the scripted demo as always, and choosing live mode again opens the household without asking for the password. Choosing the scripted demo, or Sign out and return to the scripted demo, signs out and returns to the seed at the current moment. The prototype always loads in the scripted demo.
 * **One clock.** Live mode keeps the demo calendar. The household stays in the demo week, and every time written to the database is a demo time relative to `meta.demoWeekStart`, as §16 describes, so the scripted demo and live mode agree on what "this Tuesday" means. A real clock waits for the beta.
 * **Where a live household starts.** A test household is seeded from the scripted state of C-01, so C-02, Charlotte asking Edward, happens live. From there it moves only through what the signed-in adults do.
 * **Scripted steps in live mode.** Steps that stand in for the outside world, such as an arrival in a chat or Jenna's shared message, still play from Play the next step. Live mode replaces only three kinds of step: the answers of a person who is signed in, the coach's read-backs and answers for what she types, photographs or asks, and the events from her calendar.
@@ -1928,7 +1930,7 @@ The plan itself is one document per household, in the seed's shape from §16. Pe
 2. **It is a spike for learning, not the beta.** The technical lead decides the beta's architecture. Live mode's job is to make the questions in "MVP beta: architecture and the person to lead it" concrete, so the lead starts from a working draft.
 3. **Invented data and test accounts only.** No real child's name, school, schedule or health detail enters live mode, the team's own children included, until a privacy lawyer has reviewed how MVP stores it. Google Calendar connects only calendars made for testing.
 4. **The plan is a document, and people and requests are tables.** Who can see what across households is the beta's hardest question, so it is modeled for real. Modeling every kind of plan item now would rebuild the seed in tables the lead will redesign anyway.
-5. **Keys stay on the server, and every function checks the caller.** The Netlify site is public, so each function accepts only a signed-in test account and the coach has a daily cost limit. The browser holds only Supabase's public key, which row-level security makes safe to expose.
+5. **Keys stay on the server, and every function checks the caller.** The Netlify site is public, so each function accepts only a signed-in test account and the coach has a daily cost limit. The browser holds only Supabase's public key, which row-level security makes safe to expose. Passwords live only in the team's password managers: the browser signs in to Supabase Auth directly, so no function or environment variable holds one (issue B14, decided December 2, 2026).
 6. **Every vendor sits behind one interface.** The data interface and the coach interface are each one module, so changing a provider changes one file, as the architecture document recommends.
 7. **MVP sends no text messages or email itself.** A request to someone without MVP goes through her own Messages app, which keeps "Nothing goes to another person unless the parent sends it herself" literally true and needs no carrier registration.
 8. **Providers for the spike.** Supabase covers the database, sign-in, permissions and realtime updates in one service with a free tier, Anthropic's API runs the coach, and Netlify functions hold the keys. Greg confirms these when he creates the accounts (issue B1).
@@ -1946,6 +1948,14 @@ Push notifications, the share menu, Apple Calendar and Outlook, the forwarding a
 # **Appendix A: Change log**
 
 This appendix tracks changes to the specification. The body above always reflects the latest version.
+
+## **v0.60, December 2, 2026**
+
+Follows story fixtures 3.59 and Greg's decision on how live mode signs in.
+
+| # | Section | Change |
+| ----- | ----- | ----- |
+| 1 | §21 | Live mode signs in with a test account's email and password in the debug menu, through Supabase Auth in the browser, so no function or environment variable holds a password and the deploy preview can sign in. The session stays in the browser until she signs out or chooses the scripted demo. Standing decision 5 says where passwords live (issue B14). |
 
 ## **v0.59, December 1, 2026**
 

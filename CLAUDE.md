@@ -2,7 +2,7 @@
 
 This file is for Claude working in the MVP repository. The build rules live in `AGENTS.md`, which applies to whoever writes code here, and it is imported below so there is one copy of those rules rather than two.
 
-*Current versions: story fixtures 3.58, spec 0.59. Last updated December 1, 2026.*
+*Current versions: story fixtures 3.59, spec 0.60. Last updated December 2, 2026.*
 
 @AGENTS.md
 

@@ -82,10 +82,11 @@ X3, D3, T27, O9, T8, T32, T36, T37, T38, T39, T40, T43, T44, T45, T46, T47, T48,
 1. B1: Greg creates the Supabase project and sets its keys, and creates the other accounts as their stages come up
 2. B2, C90: the data interface and the database, with the two code comments C90 names
 3. B3: test accounts and permissions
-4. B4: live requests between two devices
-5. B5: the live coach
-6. B6: a test Google Calendar, read-only
-7. B7: drive times
+4. B14: password sign-in, so the deploy preview and a phone can sign in (live mode stage 2b)
+5. B4: live requests between two devices
+6. B5: the live coach
+7. B6: a test Google Calendar, read-only
+8. B7: drive times
 
 ## Editing in the demo
 
