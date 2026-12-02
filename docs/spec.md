@@ -1,8 +1,10 @@
 # **Most Valuable Parent (Lombardi): Product specification**
 
-*Investor prototype · Version 0.58 · November 24, 2026*
+*Investor prototype · Version 0.59 · December 1, 2026*
 
 ## **Summary of this version**
+
+Version 0.59 follows story fixtures 3.58 and Greg's decision on December 1, 2026 to build a live mode beside the scripted demo, ahead of the other three households, so the team can learn how MVP behaves with real accounts, a database and a live coach before the engineer is hired. New section 21 sets out what live mode covers, the data model for the spike, its rules and what stays out of it (F41, issues B1 to B7). The debug menu's choice becomes the switch between the scripted demo and live mode (§15), and §17 and §18 follow. The version also retires the names Alpha 1 and Alpha 2, because there is only one alpha, built in stages (issue C90).
 
 Version 0.58 follows story fixtures 3.57 and Greg's redraw of the draft (§3, issue O46). Each school day on the draft is a card, every coach suggestion on it ends with Keep, Change and Skip, and Continue keeps every card she didn't skip. The account section asks "Keep Mallory's plan?", labels its field with its line, and keeps Continue disabled until she types an email. Whether the same three choices reach the review card and the coach card is open.
 
@@ -1433,7 +1435,7 @@ MVP Editorial articles are written by staff in their own voice and follow only t
 | View as | Inside the switcher | Shows the current moment from the recipient's side: their Today with the requests she has sent them, and the screens they answer on, for Edward, Min-jung, or Ms. Reyes's text and web page (§9). The recipient's other tabs are not part of the demo. |
 | Phone frame | Inside the switcher | At desktop widths, shows the app inside a phone frame or in its full desktop layout. |
 | Reset | Inside the switcher | Returns the current household to its first moment. |
-| Debug menu | Inside the switcher | Switches the coach between scripted responses and a live model, and shows the current moment by its ID and the demo time. |
+| Debug menu | Inside the switcher | Switches between the scripted demo and live mode (§21), signs in to a test account in live mode, and shows the current moment by its ID and the demo time. |
 
 ## **Charlotte's moments**
 
@@ -1475,9 +1477,9 @@ The other three households get moments when their fixtures are rewritten.
 * **Every tab shows its state at the moment.** After a jump, the tester can open any tab. The Coach tab shows the conversation up to the moment, the game plan shows the week as the fixtures' table stands at that moment, Team shows the chats, posts and replies that exist by then, and Kids shows each card as it stands then. Nothing is blank, and nothing from later in the week shows early.
 * **Switching households or moments leaves nothing behind.** No data, open panel, conversation or scroll position survives the switch.
 * **The switcher reads the way a reviewer thinks about the week.** Heather and other reviewers open moments from the switcher, and an ID such as C-03b means something only beside the fixtures and the frames. Each row therefore shows the moment's time and its title from its heading in the fixtures, under its day, and the ID stays in the debug menu, the screen map and the fixtures (issue X6).
-* **A moment opens only once the seed holds it.** The switcher marks a moment as Coming soon when the seed has no state for it, rather than from a list kept by hand, so C-10 to C-15 open by themselves when Alpha 2 writes them. A Coming soon row stays in its place in the week, in muted ink, and a tap on it does nothing.
-* **The debug menu is never used during a presented demo.** The live model needs a network connection and adds wait time, which are the two things the scripted design exists to avoid.
-* **The live model covers the coach only.** Group replies and other people's answers are always scripted, because a model writing as a real person would break her people's promise even in a demo.
+* **A moment opens only once the seed holds it.** The switcher marks a moment as Coming soon when the seed has no state for it, rather than from a list kept by hand, so C-10 to C-15 open by themselves when the weekend stage writes them. A Coming soon row stays in its place in the week, in muted ink, and a tap on it does nothing.
+* **The debug menu is never used during a presented demo.** Live mode needs a network connection and adds wait time, which are the two things the scripted design exists to avoid (§21).
+* **The live model covers the coach only.** Group replies and the answers of anyone not signed in are always scripted, and in live mode a signed-in adult answers for themselves (§21), because a model writing as a real person would break her people's promise even in a demo.
 
 ### **Open conditions**
 
@@ -1613,10 +1615,10 @@ Groups and chats follow §10, including each one's members, messages, posts and 
 | Layout | Mobile first. Styles are written for the phone and extended with min-width media queries at the breakpoints in §19, defined as tokens. |
 | Styling | Plain CSS modules. Every design value is a CSS custom property in `src/tokens.css`. No UI component library, because the product has to look made for this purpose. |
 | State | `useReducer` and context. One reducer per household session. |
-| Persistence | None. |
+| Persistence | None in the scripted demo. In live mode, a hosted database reached through one data interface (§21). |
 | Fonts | Fraunces, Inter and JetBrains Mono, self-hosted through `@fontsource` so the demo renders identically offline. JetBrains Mono is loaded for the Label style only. |
 | Icons | Icons come from Material Symbols first, Lucide where Material Symbols has nothing that fits, and a custom drawing only where neither does. Every icon is drawn through one `Icon` component that takes the name used in Figma, such as `calendar-mark`, so an icon's source changes in one place. Material Symbols come from `@material-symbols/svg-400` in the Outlined style, imported as React components through `vite-plugin-svgr`, and Lucide icons come from `lucide-react`. MUI's `@mui/icons-material` is not used, because it depends on MUI's component library. The icon names, the source each one uses and its code name are in the Figma library's Icons page. |
-| Live model | Debug only, and for the coach only. A Netlify function holds the API key in an environment variable, and the browser never sees it. |
+| Live mode | Debug only (§21). Netlify functions hold every secret key in environment variables, check that the caller is a signed-in test account, and the browser never sees a secret key. |
 | Deployment | Netlify, auto-deploying from the `main` branch. |
 | Build tool | Claude Code, running Claude Opus 5.5 (issue C57). Whoever writes the code is called the build agent, and it reads `AGENTS.md` first, through `CLAUDE.md`. |
 
@@ -1645,7 +1647,9 @@ Figma is the design source. The frames marked Ready for dev decide how each scre
 * `hooks/`: `useHousehold`, `useDemoTime`, `useMomentSteps`
 * `data/households/`, `data/articles/`, `copy/`
 * `scripts/voicecheck.mjs`: the voice and date check (§14)
-* `netlify/functions/coach.js`: the live-model proxy, debug only
+* `src/live/`: the data interface, its scripted and live sources, and the coach interface (§21)
+* `netlify/functions/`: `coach.js`, the live coach, and the functions for request links, the calendar and drive times, all debug only (§21)
+* `supabase/migrations/`: the live database's tables and row-level security, as SQL files Greg applies (§21)
 
 ## **Repository**
 
@@ -1653,7 +1657,7 @@ The repository holds a `README.md` explaining how to run and present the prototy
 
 # 18. Out of scope for the prototype
 
-The following are not built in this phase:
+The following are not built in this phase. Live mode (§21) brings real accounts, a database, a live coach, Google Calendar and drive times to the team's test accounts only, and its own section says what stays out of it. For the scripted demo, everything below stays out.
 
 * Reading the device clock
 * Calendar dates anywhere except Today's dateline, the 0c draft, the prepared documents and events on a school card beyond this week
@@ -1862,7 +1866,7 @@ On her first morning back, Today opens with one coach card labeled "MVP Coach ·
 ### **Open conditions**
 
 1. **None.** Charlotte is not on Who to call, and Edward can text her from If plans change (issue Y2, revised November 20, 2026).
-2. **Heather plays the party sequence** in the redrawn starting point C before she judges the two sheets for giving Sophie's party to Ruth (issue Y18, parked for after alpha 2).
+2. **Heather plays the party sequence** in the redrawn starting point C before she judges the two sheets for giving Sophie's party to Ruth (issue Y18, parked until the weekend stage is built).
 3. **None.** The board offsite stands, because Charlotte is home full time (issue Y3, decided November 20, 2026).
 4. **Whether a later version needs a moment where something goes wrong on a playbook day,** now that C-14 is retired (fixtures Appendix B item 143).
 
@@ -1870,9 +1874,90 @@ On her first morning back, Today opens with one coach card labeled "MVP Coach ·
 
 A playbook for anyone but Edward, a second recipient with a playbook view of their own (Ruth's list is a single web page), a playbook for days she is home, his coach outside the playbook days, his other tabs beyond what the moments show, and changing a playbook after it is sent are not built. Rides to and from the airport, flight status and flight alerts are not built (F38 stays parked). Call first outside the playbook days is parked (issue Y8).
 
+# 21. Live mode
+
+Live mode runs the alpha against real services, so the team can feel how MVP works once real accounts, a database and a live coach sit behind the screens. It sits beside the scripted demo and never replaces it. The scripted demo stays what investors, Heather and test parents see, and live mode is for Greg, Heather and the engineer, opened from the debug menu (§15). Greg moved it ahead of the other three households on December 1, 2026, because the beta's hardest questions, who can see what and how a live coach behaves, are better learned from working code than from documents, and the search for the engineer may take longer than planned (F41).
+
+Live mode is a spike, not the beta's backend. The technical lead who joins after funding chooses the beta's providers and data model and may keep or discard any of it. What it must leave behind is what the team learned: a data model that was tried, permissions that were tested, a cost per capture that was measured, and the surprises, each written into `docs/issues.csv` as the stages run.
+
+There are no frames for this section. Live mode uses the screens the scripted demo already has, and its few controls sit in the debug menu, whose words are in fixtures section 4, "Demo controls".
+
+## **What live mode covers**
+
+| Part | What it does in live mode | Provider for the spike | Issue |
+| ----- | ----- | ----- | ----- |
+| Data interface | One interface sits between the household session and where its state comes from. The scripted source reads the seed as the prototype does today, and the live source reads and writes the database. No screen knows which one is in use. | None | B2 |
+| Database | Holds each test household's plan, its adults and the requests between them, so a change survives a reload and reaches another signed-in adult. | Supabase, hosted Postgres | B2 |
+| Accounts | One test account for each adult the demo needs, starting with Charlotte and Edward. Signing in happens in the debug menu, and onboarding stays scripted. | Supabase Auth | B3 |
+| Permissions | Row-level security in the database, so an adult reads only the households they belong to, and in each one only what a parent sent them. One adult can belong to more than one household. | Supabase row-level security | B3 |
+| Requests | A request Charlotte sends reaches Edward's own signed-in browser as a card, and his answer reaches her plan without a reload. Someone without MVP opens the single web page from a link that can't be guessed and that expires. A text message is handed to the phone's own Messages app with the link filled in, so it comes from her number. | Supabase Realtime and an `sms:` link | B4 |
+| The coach | What she types or photographs in the capture bar, and her questions on the Coach tab, go to a model through a Netlify function. The coach reads back what it found, adds items as Suggested with a source link and a note of how sure it is, and answers questions. | Anthropic's API, with the model named in an environment variable | B5 |
+| Her calendar | Charlotte's test account connects a real Google Calendar, read-only, through Google's testing mode, which allows up to 100 named test users without verification. | Google Calendar API | B6 |
+| Drive times | Leaving times use drive times from a maps service between the places in the plan, under the rule in §5. | Chosen in B7 | B7 |
+
+## **Behavior notes**
+
+* **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks which test account to sign in as and then loads that account's household from the database. Choosing the scripted demo signs out and returns to the seed at the current moment. The prototype always loads in the scripted demo.
+* **One clock.** Live mode keeps the demo calendar. The household stays in the demo week, and every time written to the database is a demo time relative to `meta.demoWeekStart`, as §16 describes, so the scripted demo and live mode agree on what "this Tuesday" means. A real clock waits for the beta.
+* **Where a live household starts.** A test household is seeded from the scripted state of C-01, so C-02, Charlotte asking Edward, happens live. From there it moves only through what the signed-in adults do.
+* **Scripted steps in live mode.** Steps that stand in for the outside world, such as an arrival in a chat or Jenna's shared message, still play from Play the next step. Live mode replaces only three kinds of step: the answers of a person who is signed in, the coach's read-backs and answers for what she types, photographs or asks, and the events from her calendar.
+* **Jumping and resetting.** Jumping to a moment in the switcher, or Reset, re-seeds the test household from that moment's scripted state after she confirms, because the database holds one version of the week. Everything written in live mode is cleared.
+* **Her calendar's events.** Real events have real dates. Live mode places each event from the current real week on the same weekday and time in the demo week, so a real Thursday dentist appointment lands on the demo Thursday. This keeps the demo calendar the only calendar and still shows how untidy real calendars are, with recurring events, all-day events and events with no place.
+* **A second device replaces View as.** In live mode Edward's side is Edward's own account in another browser or on another phone, and View as is hidden, because the point is two people on two devices.
+* **The coach's words.** Live output follows §14. The voice check runs on every live line and records each failure in the cost log rather than hiding the line, because the failures are what the spike is for.
+* **People stay people.** The model writes only as the coach. Edward's and Ruth's answers come from whoever is signed in as them, never from the model (§15).
+* **When a service fails.** If the model is slow or down, the capture keeps the thinking dots for up to 20 seconds and then shows the capture failure in fixtures section 4, and the plan, Today and the game plan keep working from the database. If the database can't be reached, the prototype says so and offers the scripted demo.
+* **Cost.** Every model and maps call is logged with its cost and time taken. The coach function refuses calls once the day's limit, set in an environment variable, is reached.
+
+## **Data model for the spike**
+
+The plan itself is one document per household, in the seed's shape from §16. People, membership and requests are tables, because they are where the permission rules live.
+
+| Table | What a row is | Who can read it |
+| ----- | ----- | ----- |
+| `households` | A test household, with the seed it came from and the moment it was seeded at | Its members |
+| `household_members` | One adult's place in one household, with their role: parent or circle | That adult and the household's parents |
+| `plans` | The household's session state as one JSON document | The household's parents |
+| `requests` | One request from a parent to one adult, with exactly what she sent, its status and the answer | The parent who sent it and the adult it went to |
+| `request_links` | A token for a person without MVP, made from at least 128 random bits, with an expiry | No one directly. A Netlify function exchanges a valid token for that one request. |
+| `coach_calls` | One model or maps call, with its kind, tokens, cost, time taken and voice check result. It never holds the text of a capture or an answer. | The team |
+
+## **Standing decisions**
+
+1. **Live mode sits beside the scripted demo and is never presented.** The scripted demo exists so investor demos never depend on a network or a model's wait, and live mode depends on both. AGENTS.md rule 15 still holds.
+2. **It is a spike for learning, not the beta.** The technical lead decides the beta's architecture. Live mode's job is to make the questions in "MVP beta: architecture and the person to lead it" concrete, so the lead starts from a working draft.
+3. **Invented data and test accounts only.** No real child's name, school, schedule or health detail enters live mode, the team's own children included, until a privacy lawyer has reviewed how MVP stores it. Google Calendar connects only calendars made for testing.
+4. **The plan is a document, and people and requests are tables.** Who can see what across households is the beta's hardest question, so it is modeled for real. Modeling every kind of plan item now would rebuild the seed in tables the lead will redesign anyway.
+5. **Keys stay on the server, and every function checks the caller.** The Netlify site is public, so each function accepts only a signed-in test account and the coach has a daily cost limit. The browser holds only Supabase's public key, which row-level security makes safe to expose.
+6. **Every vendor sits behind one interface.** The data interface and the coach interface are each one module, so changing a provider changes one file, as the architecture document recommends.
+7. **MVP sends no text messages or email itself.** A request to someone without MVP goes through her own Messages app, which keeps "Nothing goes to another person unless the parent sends it herself" literally true and needs no carrier registration.
+8. **Providers for the spike.** Supabase covers the database, sign-in, permissions and realtime updates in one service with a free tier, Anthropic's API runs the coach, and Netlify functions hold the keys. Greg confirms these when he creates the accounts (issue B1).
+
+## **Open conditions**
+
+1. **Greg confirms the providers, the coach's model and the daily cost limit** when he creates the accounts (issue B1).
+2. **The maps service** is chosen when B7 starts.
+3. **Whether Heather gets a test account** and plays live mode before the lead is hired.
+
+## **Out of scope**
+
+Push notifications, the share menu, Apple Calendar and Outlook, the forwarding address, chats and groups, MVP sending its own text messages or email, signing up through onboarding, the other three households, real children's data, analytics, payments, a real clock, and presenting live mode to anyone outside the team.
+
 # **Appendix A: Change log**
 
 This appendix tracks changes to the specification. The body above always reflects the latest version.
+
+## **v0.59, December 1, 2026**
+
+Follows story fixtures 3.58 and Greg's decision to build live mode next.
+
+| # | Section | Change |
+| ----- | ----- | ----- |
+| 1 | §21 | New section: live mode beside the scripted demo, with what it covers, the data model for the spike, eight standing decisions, three open conditions and what stays out (F41, issues B1 to B7). |
+| 2 | §15 | The debug menu switches between the scripted demo and live mode and signs in to a test account. A signed-in adult answers for themselves in live mode. |
+| 3 | §17, §18 | Persistence and the live coach belong to live mode, the inventory gains `src/live/`, the Netlify functions and the migrations, and §18 points to §21 for what live mode brings. |
+| 4 | §15, §20, Appendix B | "Alpha 1" and "Alpha 2" retire as names, because there is only one alpha, built in stages. The weekend Charlotte is away is the weekend stage (issue C90). |
+| 5 | Appendix B | F41, live mode. |
 
 ## **v0.58, November 24, 2026**
 
@@ -2631,7 +2716,9 @@ Ideas worth keeping that are not built in the prototype. Each has a number so it
 | F37 | A playbook for days she is away | **Moved into the prototype in v0.32** as §20. Greg asked for the weekend Charlotte is away, nicknamed auto pilot, on Nov. 19, 2026. Handing a weekend over one request at a time leaves the other adult with a pile of cards, so she builds one playbook with the coach and sends it once. | §20, fixtures Appendix B items 117 to 124 |
 | F38 | Flight status | **Parked again in v0.46,** when the airport rides left the playbook and C-14 was retired. It was moved into the prototype in v0.34, for the playbook only. Greg asked on Nov. 19, 2026 that Edward's Today show Charlotte's flight and alert him when it is delayed. MVP follows a flight in the plan by airline, flight number and date, shows its status where the trip around it is shown, and alerts the person driving when a change moves their leaving time. The prototype scripts the status. The real product needs a flight data provider, which is the engineer's choice. Whether her own plan follows a flight she meets, outside a playbook, is parked. | §20, fixtures Appendix B items 129 and 130 |
 
-| F39 | Editing a child, a school and Settings in the demo | **Moves into the prototype before Alpha 2.** Greg asked on Nov. 24, 2026, from QA-005, QA-006 and QA-007, to change a child's lessons, times and school, add a child, change a school's details and change what Settings holds, because a demo where nothing can be corrected reads as a picture of an app. Edits are held for the session and reset with the household switcher, and an edit does not recalculate the plan, because the plan is scripted. The section is written in the next documents pass (issues L7, L8 and U5). | QA log QA-005 to QA-007 |
+| F39 | Editing a child, a school and Settings in the demo | **Moves into the prototype before the weekend stage.** Greg asked on Nov. 24, 2026, from QA-005, QA-006 and QA-007, to change a child's lessons, times and school, add a child, change a school's details and change what Settings holds, because a demo where nothing can be corrected reads as a picture of an app. Edits are held for the session and reset with the household switcher, and an edit does not recalculate the plan, because the plan is scripted. The section is written in the next documents pass (issues L7, L8 and U5). | QA log QA-005 to QA-007 |
 | F40 | More than one calendar | **Moves into the prototype with O36.** Greg asked on Nov. 24, 2026, reviewing the onboarding drafts, whether a parent could connect more than one calendar once the connected state kept the other calendars on screen. A work calendar often decides when she can drive, so she can connect more than one on 0q, where the others stay as outlined buttons once one is connected, or later in Settings. The coach's introduction, its calendar line and Settings name each calendar she connects. Charlotte connects only Google Calendar, so the demo shows one, and the other buttons are not wired. | §3, §7, §13, issue O36 |
 
-**F40 is next free.**
+| F41 | Live mode beside the scripted demo | **Moves into the prototype as §21,** ahead of the other three households. Greg asked on Dec. 1, 2026, reviewing "MVP beta: architecture and the person to lead it", what he could build with Claude Code to make the alpha more than a scripted experience while the search for the engineer goes on. Live mode writes to and reads from real services for the team's test accounts: a database with accounts and permissions, live requests between two signed-in adults, a live coach, a read-only Google Calendar and drive times. It is a spike the technical lead may keep or discard, and it is never presented. | §21, issues B1 to B7 |
+
+**F42 is next free.**

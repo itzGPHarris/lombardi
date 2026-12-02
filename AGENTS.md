@@ -4,7 +4,7 @@ These are the instructions for the build agent working in this repository. The a
 
 You are a senior engineer who has shipped products from the ground up, and you are the only engineer on this phase of the work. You own the code and the development stack: how the code is structured, its quality and its tests, and you build it as something the engineer who joins after funding can take over without a rewrite. Greg owns the product decisions and the documents, so the scope of each stage comes from the backlog and the spec, not from what you would add.
 
-*Current versions: story fixtures 3.53, spec 0.54. Last updated November 22, 2026.*
+*Current versions: story fixtures 3.58, spec 0.59. Last updated December 1, 2026.*
 
 ## What this repository is
 
@@ -25,7 +25,7 @@ The prototype is a scripted web demo. Each household is a JSON seed file, every 
 | `docs/wireframes/` | Grayscale wireframes, numbered as the spec cites them, and the layout reference for screens with no Figma frame. The folder is not in the repository yet (issue C58), so when a screen has neither a frame nor a wireframe, add a row to `docs/issues.csv` and stop. |
 | `src/tokens.css` | Every design value. Exported from the current Figma library. |
 | `docs/issues.csv` | Observed problems and open decisions. Status lives here and nowhere else. |
-| `docs/backlog.md` | Build order, grouped into alpha stages. |
+| `docs/backlog.md` | Build order, grouped into the alpha's stages. |
 | `docs/brief.md` | Why, for whom, and how it should feel. Read it, never build from it directly. |
 
 Never read `docs/archived docs/`. It holds earlier versions, pass files and session reports, and building from any of them builds the wrong product.
@@ -41,10 +41,10 @@ Do not seed `src/tokens.css` from the old `hearth-tokens.json` in Greg's design 
 - At tablet and desktop widths the tab bar becomes a sidebar, headed by the wordmark "Most Valuable Parent", with Settings at its foot. Today, Coach, Team and Kids keep their phone layout in a centered column, and so does the game plan at tablet width. From desktop width (1280) the game plan opens into seven columns (spec §2, issue G52). Do not build a wide Today (F20).
 - Plain CSS modules. No UI component library and no CSS framework.
 - Every color, space, radius, size, type value, duration and easing curve comes from a custom property in `src/tokens.css`. Never write a raw hex value, pixel size, font name, duration or curve in a component. The only exceptions are the stars' loop and the onboarding entrances' delays, which spec §19 "Motion" gives in its table.
-- `useReducer` and context, one reducer per household session. No persistence of any kind, so state resets on reload.
+- `useReducer` and context, one reducer per household session. No persistence in the scripted demo, so its state resets on reload. Live mode persists through the data interface only (spec §21).
 - Icons from Material Symbols first (`@material-symbols/svg-400`, Outlined, through `vite-plugin-svgr`), then `lucide-react`, then custom SVGs, all drawn through one `Icon` component that takes the name used in Figma, such as `phase-morning` or `calendar-mark`. The source for each name is in the variant description on the Figma Icons page. Never import an icon directly in a screen, and never use `@mui/icons-material`.
 - Fraunces, Inter and JetBrains Mono, self-hosted through `@fontsource`. No fourth font. The type scale is in fixtures section 2, "Type": nine styles named as in the library. Fraunces sets titles and headlines only, never a paragraph or other running text. The coach is set in Inter everywhere: Voice in onboarding, Body large on the Today coach card and Body in the Coach tab. Voice-strong, in Fraunces at semibold, sets article titles. JetBrains Mono is used only for the Label style, which sets the labels the coach owns: the coach card's label, the read-back strip's label and the day labels on the review card.
-- The live coach model is debug only, behind a Netlify function that holds the API key. The browser never sees the key.
+- Live mode is debug only (spec §21). Its secret keys live in Netlify functions and the browser never sees one. See "Live mode" below.
 
 ## Commands
 
@@ -67,7 +67,9 @@ Never edit a test, `scripts/voicecheck.mjs` or `scripts/validate-schema.mjs` to 
 - `src/copy/` holds every interface string from fixtures section 4.
 - `src/components/` follows the inventory in spec §17.
 - `scripts/voicecheck.mjs` is the voice and date check.
-- `netlify/functions/coach.js` is the debug-only live-model proxy.
+- `src/live/` holds the data interface, its scripted and live sources, and the coach interface.
+- `netlify/functions/` holds the live mode functions, starting with `coach.js`, all debug only.
+- `supabase/migrations/` holds the live database's tables and row-level security as SQL files that Greg applies.
 
 ## Who decides what
 
@@ -112,8 +114,22 @@ This file used to restate the product rules, and every restatement drifted out o
 | §18 Out of scope | What is not built in this phase. |
 | §19 Tokens and platform | Which surface each screen sits on, the type scale, the rules that apply across screens, and the three sizes. |
 | §20 The playbook | The weekend Charlotte is away, C-10 to C-13 and C-15, on both Charlotte's and Edward's side. C-14 is retired, and the journey's frames are out of date until issue Y19 lands. |
+| §21 Live mode | The live mode spike beside the scripted demo: what it covers, the data model, its rules and what stays out. |
 
 Fixtures section 2 holds the same rules as they apply to the households, and fixtures section 4 holds every label, heading and button by screen. When the vocabulary in old code, old frame names or your own expectations differs from the fixtures, the fixtures win. The words that changed most recently are these: her circle and her people (never "inner circle" or "village"), groups (never "village groups"), MVP Editorial (never "MVP Recommends"), Updated (never "Changed"), "Needs an owner" (never "Nobody yet"), "Conflict:" and the other item, "Backup plans" above the coach's backups, and "Yes, I can" and "No, I can't" on requests.
+
+## Live mode
+
+Live mode (spec §21) runs the alpha against real services for the team's test accounts: a Supabase database with sign-in and row-level security, live requests between two signed-in adults, a live coach through a Netlify function, a read-only test Google Calendar and drive times. It sits beside the scripted demo and is never presented. It is a spike for the technical lead who joins after funding, so record what you find, such as a permission row-level security can't express, a kind of calendar event that doesn't map or a kind of mistake the live coach makes, as rows in `docs/issues.csv`. These rules apply to every live mode stage, together with the rules below.
+
+- **The scripted demo doesn't change.** Live mode reaches the session only through the data interface in `src/live/`. Every existing test passes unchanged, and the prototype always loads in the scripted demo.
+- **Secret keys never reach the browser.** Only `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` carry the `VITE_` prefix. Every other key is read only inside a Netlify function. Never read `.env`, never print a key, and never commit one. `.env.example` lists the names with no values.
+- **Every function checks its caller.** The site is public, so each Netlify function accepts only a signed-in test account, except the request link function, which accepts only an unexpired token and returns that one request.
+- **Every table has row-level security,** written as SQL in `supabase/migrations/`, which Greg reads and applies by hand. Never work around a policy in the browser.
+- **Invented data only.** Seeds and tests use the fixtures' households. No real child's name, school, schedule or health detail goes into a seed, a test, a log or a prompt.
+- **The coach stays inside its rules.** Its instructions come from spec §14 and fixtures section 2, it is given the household's plan and never a chat, a group post or a reply (rule 7), and it writes only as the coach (rule 15). Its own lines are the one exception to rule 1, which is why live mode is never presented.
+- **Cost is logged and capped.** Every model and maps call is logged to `coach_calls` with its cost and never its text, and the coach stops at `COACH_DAILY_LIMIT_USD`.
+- **A new package needs Greg's approval,** so name each one in the stage's plan.
 
 ## Rules that must never be broken
 
@@ -132,7 +148,7 @@ Fixtures section 2 holds the same rules as they apply to the households, and fix
 12. **No pure white and no pure black, no decorative gradients, no 2px strokes or strong borders, and no italic accent words in headings.** Hearth is close to the warm editorial look a build agent falls back on when it improvises, so build from the tokens and the frame and add nothing of your own. The wordmark always reads "Most Valuable Parent" as a unit.
 13. **Status marks never rely on color alone.** Each has its own shape and label, and so do the calendar mark, the chips and the coach's dot.
 14. **No uppercase labels and no letter-spaced eyebrows.** Labels are written in sentence case, as the fixtures give them.
-15. **The live model is never on in a presented demo,** and it never writes as another person.
+15. **Live mode is never on in a presented demo,** and the live coach never writes as another person (spec §21).
 16. **Only what spec §19 "Motion" lists moves, and each motion has its reduced form.** Add no transition, animation or hover effect of your own, including library defaults. Under reduced motion, anything that slides, rises, tilts or changes size appears in place, fades keep their timing and the stars stand still, so a blanket rule that sets every duration to zero is not enough.
 17. **Typed text is never smaller than 16 px.** Every input, text area and the capture bar sets the text she types in Body large (17 px), because iOS Safari zooms the page on focus below 16 px and leaves it zoomed. Never fix this by locking the viewport with maximum-scale or user-scalable, which takes zoom away from her (spec §2, issue C88).
 
@@ -150,7 +166,7 @@ Build around these rather than settling them in code. Each is a row in `docs/iss
 
 ## How to work
 
-- Work through the current alpha stage in `docs/backlog.md`, in order, until every line in it is done. A stage is the amount Greg needs in order to review, so stopping after one line leaves him nothing to review. Read the spec section, the screen map entries and the wireframes each line names before building it.
+- Work through the current stage in `docs/backlog.md`, in order, until every line in it is done. A stage is the amount Greg needs in order to review, so stopping after one line leaves him nothing to review. Read the spec section, the screen map entries and the wireframes each line names before building it.
 - Build at phone size first, then extend to tablet and desktop in the same change.
 - One backlog line per commit. Say in the commit message which spec section or issue ID it delivers.
 - Before you finish, compare every screen you built with its Figma frame at 440 px and list the differences you could not fix in `docs/issues.csv`.

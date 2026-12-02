@@ -5,18 +5,19 @@
 This file holds IDs and sequence. Nothing else.
 
 - Every line references an existing ID in `docs/issues.csv`, a numbered section of `docs/spec.md` (§), or Appendix B of the spec (F). Nothing enters here without one of those first.
-- Issue prefixes follow the spec's sections: **C** cleanup and documents, **O** onboarding (§3), **T** Today (§5), **K** Coach (§6), **A** capture (§7), **G** game plan and the plan model (§4, §8), **S** requests (§9), **M** Team (§10), **L** Kids and school cards (§11), **R** MVP Editorial (§12), **U** Settings (§13), **V** coach voice (§14), **W** wireframes, **X** demo controls (§15), **D** data and seed files (§16), **Y** the playbook (§20), **P** the Figma prototype's wiring. Coach uses K and Team uses M so neither collides with C or T. An **F** always means the roadmap.
+- Issue prefixes follow the spec's sections: **C** cleanup and documents, **O** onboarding (§3), **T** Today (§5), **K** Coach (§6), **A** capture (§7), **G** game plan and the plan model (§4, §8), **S** requests (§9), **M** Team (§10), **L** Kids and school cards (§11), **R** MVP Editorial (§12), **U** Settings (§13), **V** coach voice (§14), **W** wireframes, **X** demo controls (§15), **D** data and seed files (§16), **Y** the playbook (§20), **P** the Figma prototype's wiring, **B** live mode (§21). Coach uses K and Team uses M so neither collides with C or T. An **F** always means the roadmap.
 - A § line means building that section of the spec for the first time. Once the prototype exists, new work enters as an issue or an F-number instead.
 - No status. Status lives in `docs/issues.csv`. When a row goes FIXED or CLOSED, delete its line here.
 - No descriptions. If a line needs explaining, the explanation belongs in the issues.csv Fix column, the spec section or the Appendix B row.
-- Order inside each numbered step and each alpha stage is meaningful. Order inside the other buckets is not.
+- Order inside each numbered step and each stage is meaningful. Order inside the other buckets is not.
+- There is one alpha, built in stages (issue C90). Charlotte's demo week is Stages 1 to 7 and their follow-ups, live mode is its own group of stages, and the weekend Charlotte is away is the weekend stage.
 - The build is Charlotte's household end to end. The other three households enter the build only when C17 lands for each of them.
 
 ---
 
 ## Before the alpha, still open
 
-*Alpha 1 was built without waiting on these, and they still stand as documents and frames work. Greg set this order on November 20, 2026. Each step's output is the next step's input: decisions come before words so nothing is written twice, and words come before frames because the fixtures win. Step 1, consolidating the documents, is done.*
+*The demo week was built without waiting on these, and they still stand as documents and frames work. Greg set this order on November 20, 2026. Each step's output is the next step's input: decisions come before words so nothing is written twice, and words come before frames because the fixtures win. Step 1, consolidating the documents, is done.*
 
 ### Step 2: Greg's decisions, in one sitting
 
@@ -70,24 +71,35 @@ This file holds IDs and sequence. Nothing else.
 
 X3, D3, T27, O9, T8, T32, T36, T37, T38, T39, T40, T43, T44, T45, T46, T47, T48, T49, T50, T51, G27, G33, G35, G37, G38, G40, G41, G42, G43, A10, C31, C39, M8, L4, K6, R14, O19, O20, W1, W6, W7, W8, W9
 
-## Alpha 1: Charlotte's demo week
+## Stages 1 to 7: Charlotte's demo week
 
-*Built in seven stages and its follow-ups, and live on Netlify since November 23, 2026. The stage prompts in `docs/stage-prompts.md` keep the order it was built in. IDs its stages carried that are still open in `docs/issues.csv` are under "Confirm and close" for C60.*
+*Built in seven stages and their follow-ups, and live on Netlify since November 23, 2026. The stage prompts in `docs/stage-prompts.md` keep the order it was built in. IDs its stages carried that are still open in `docs/issues.csv` are under "Confirm and close" for C60. O46, the draft's Keep, Change and Skip, landed on November 24, 2026.*
 
-## Before Alpha 2: shorter onboarding and editing in the demo
+## Next: live mode
 
-*Greg set this stage on November 24, 2026, after playing the Stage 7 build on his phone, and put X6 and C87 first the same day, before he shares Alpha 1 with Heather. The ten-screen onboarding is built. Greg redrew the draft the same afternoon (O46), which goes first. The F39 line waits for its spec section.*
+*Greg made live mode the next work on December 1, 2026, ahead of editing in the demo, the weekend stage and the other three households, so the team learns how MVP behaves with real accounts, a database and a live coach while the search for the engineer goes on. Each line is one stage with its own prompt. B1 is Greg's, and the build waits on its first part only.*
 
-1. O46: Keep, Change and Skip on the draft, as spec 0.58 §3 sets out
-2. F39, L7, L8, U5: editing a child, a school and Settings, and adding a child
+1. B1: Greg creates the Supabase project and sets its keys, and creates the other accounts as their stages come up
+2. B2, C90: the data interface and the database, with the two code comments C90 names
+3. B3: test accounts and permissions
+4. B4: live requests between two devices
+5. B5: the live coach
+6. B6: a test Google Calendar, read-only
+7. B7: drive times
 
-## Alpha 2: The weekend Charlotte is away
+## Editing in the demo
+
+*Greg set this stage on November 24, 2026, after playing the Stage 7 build on his phone. The F39 line waits for its spec section.*
+
+1. F39, L7, L8, U5: editing a child, a school and Settings, and adding a child
+
+## The weekend stage: the weekend Charlotte is away
 
 1. §20, F37: C-10 to C-13 and C-15, with Edward's side through View as
 
 ## The other three households
 
-*Greg moved these forward on November 23, 2026, so each household's nuances are captured in the fixtures before more of Charlotte's detail is polished. Each household gets its own town, its own fixtures section and its own seed, and builds once its fixtures are written.*
+*Greg moved these forward on November 23, 2026, so each household's nuances are captured in the fixtures before more of Charlotte's detail is polished, and put live mode ahead of them on December 1, 2026. Each household gets its own town, its own fixtures section and its own seed, and builds once its fixtures are written.*
 
 1. C17: rewrite Calypso's, Alexandra and Ben's, and Marcus's weeks in the fixtures, each in its own invented town
 

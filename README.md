@@ -1,6 +1,6 @@
 # Most Valuable Parent: investor prototype
 
-This repository holds the web prototype of Most Valuable Parent (MVP), a planning app and support system for busy parents. It exists to raise a funding round. It is a scripted demonstration rather than a working beta: every coach response, every capture and every reply from another person comes from prepared data, so the demo behaves the same way every time and never waits on a network or a model.
+This repository holds the web prototype of Most Valuable Parent (MVP), a planning app and support system for busy parents. It exists to raise a funding round. It is a scripted demonstration rather than a working beta: every coach response, every capture and every reply from another person comes from prepared data, so the demo behaves the same way every time and never waits on a network or a model. Beside it sits live mode, a debug-only spike that runs the same screens against real services for the team's test accounts (spec §21).
 
 If you are the engineer inheriting this, start with `docs/spec.md`, then `docs/story-fixtures.md`, then `AGENTS.md`, which is what the build agent reads before working here.
 
@@ -10,7 +10,7 @@ The demo follows each household across a stretch of its week as a series of mome
 
 The demo runs on a fixed calendar, with the demo week starting on Monday, Oct. 12, 2026, and Charlotte's first night on Monday, Oct. 5. Today's dateline shows the date, and everything else names the day of the week. The prototype never reads the device clock, so it behaves the same way whenever it is presented. The demo week's Monday is held in one place, `meta.demoWeekStart` in each seed file, and changing it moves the whole demo to another week. There is no set presentation date, so leave it alone before a pitch: the demo stays in its October week and tells its story in days of the week and times of day. Move it only to take the whole demo to a new season, such as a school break or the spring.
 
-Charlotte and Edward's household is built from fixtures version 3.53 and spec v0.54. Calypso, Alexandra and Ben, and Marcus are added when their fixtures are rewritten.
+Charlotte and Edward's household is built from fixtures version 3.58 and spec v0.59. Calypso, Alexandra and Ben, and Marcus are added when their fixtures are rewritten.
 
 ## Running it
 
@@ -25,7 +25,11 @@ Also during development only, `/?moment=C-03b&steps=2&at=14:05` opens a moment o
 
 Before committing, run `npm run check`, which runs the linter, the voice check, the tests and the build in that order. The voice check reads every coach line in the seed files for the house voice rules. It also fails on any calendar date typed into the seed, the articles or the interface copy, because dates on screen are worked out from the demo calendar. Since Stage 2 the check also fails if the seed, the articles or the copy folder is empty, and the tests include the fixtures test, which fails on any displayed word that is not in `docs/story-fixtures.md`, and the leaving time test.
 
-The prototype deploys to Netlify from `main`. The debug-only live model needs an API key in the Netlify environment, and the demo never uses it.
+The prototype deploys to Netlify from `main`.
+
+## Live mode
+
+Live mode (spec §21) is for the team, never for a presented demo. It runs the alpha against a Supabase database with test accounts and row-level security, live requests between two devices, a live coach, a test Google Calendar and drive times, and it is built in the stages under "Next: live mode" in `docs/backlog.md`. To run it locally, copy `.env.example` to `.env`, fill in the values Greg's checklist in `docs/stage-prompts.md` describes, and run `npm run dev:live`, which serves the app with its Netlify functions. Each stage's SQL is in `supabase/migrations/`, applied by hand in Supabase's SQL editor. Secret keys live only in Netlify's environment variables and in `.env`, which git ignores. Turn live mode on from the debug menu in the household switcher, and sign in as one of the test accounts. Only invented data goes into live mode.
 
 ## Presenting it
 
@@ -37,7 +41,7 @@ Within a moment, the scripted steps play as you tap, in the order the fixtures g
 
 At full width, Today, Coach, Team and Kids keep their phone layout in a centered column beside the sidebar, and so does the game plan below 1280 px, which opens into seven columns from 1280 px. The phone frame is the better way to show them.
 
-Never turn on the live model in the debug menu during a presented demo. It needs a network connection and adds wait time.
+Never turn on live mode in the debug menu during a presented demo. It needs a network connection and adds wait time.
 
 The presenter script is a separate document. It refers to moments by ID and is written once the prototype runs, so its timings are measured rather than promised.
 
@@ -58,7 +62,9 @@ The presenter script is a separate document. It refers to moments by ID and is w
 | `src/data/articles/` | The MVP Editorial articles. |
 | `src/copy/` | Every interface label, heading and button. |
 | `scripts/voicecheck.mjs` | The voice and date check. |
-| `netlify/functions/coach.js` | The debug-only live-model proxy. |
+| `src/live/` | Live mode's data interface and coach interface. |
+| `netlify/functions/` | Live mode's functions, debug only. |
+| `supabase/migrations/` | Live mode's tables and row-level security. |
 
 ## Changing things
 
@@ -66,4 +72,4 @@ Content changes start in the fixtures, then move into the seed files, so the two
 
 ## Stack
 
-React and Vite on Netlify, plain CSS modules with every value in `src/tokens.css`, Material Symbols and Lucide icons drawn through one `Icon` component, and Fraunces, Inter and JetBrains Mono self-hosted through `@fontsource`. JetBrains Mono sets one thing, the labels the coach owns, such as the coach card's label. There is no backend, no database and no persistence: all state lives in the running app and resets on reload. The alpha is built with Claude Code running Claude Opus 5.5. The documents call whoever writes the code the build agent, and it works from `AGENTS.md`, which Claude Code reads through `CLAUDE.md`.
+React and Vite on Netlify, plain CSS modules with every value in `src/tokens.css`, Material Symbols and Lucide icons drawn through one `Icon` component, and Fraunces, Inter and JetBrains Mono self-hosted through `@fontsource`. JetBrains Mono sets one thing, the labels the coach owns, such as the coach card's label. The scripted demo has no backend and no persistence: its state lives in the running app and resets on reload. Live mode adds Supabase and Netlify functions for the team's test accounts only. The alpha is built with Claude Code running Claude Opus 5.5. The documents call whoever writes the code the build agent, and it works from `AGENTS.md`, which Claude Code reads through `CLAUDE.md`.

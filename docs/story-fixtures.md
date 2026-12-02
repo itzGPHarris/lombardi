@@ -1,6 +1,6 @@
 # Demo fixtures: the MVP families
 
-*MVP (Lombardi) · Version 3.57 · November 24, 2026 · Charlotte and Edward only*
+*MVP (Lombardi) · Version 3.58 · December 1, 2026 · Charlotte and Edward only*
 
 # 1. What this document is for
 
@@ -4553,7 +4553,12 @@ These words are for presenters only and never appear in a presented demo (issue 
 | Buttons | Play the next step · Reset · Close |
 | Debug menu heading | Debug menu |
 | Debug menu rows | Current moment, shown by its ID, such as "C-03" · Demo time |
-| Coach responses choice | Scripted responses · A live model |
+| How the demo runs | Scripted demo · Live mode |
+| Live mode, before signing in | Line: Live mode uses the team's test accounts and invented data only. · Buttons, one for each test account, such as Sign in as Charlotte · Sign in as Edward |
+| Live mode, signed in | Signed in as the account's name, such as "Signed in as Charlotte" · Links: Connect a test Google Calendar · Sign out and return to the scripted demo |
+| Jumping to a moment or Reset in live mode | Sheet title: Start this moment again? · Line: This clears everything written to this household in live mode. · Buttons: Start it again · Keep what's written |
+| Live mode can't reach the database | Line: Live mode can't reach the database right now. · Button: Return to the scripted demo |
+| The coach's daily limit | Line: The live coach has reached today's limit. Captures and questions use the scripted demo until tomorrow. |
 
 ## Playbook
 
@@ -4891,7 +4896,18 @@ The user stories left gaps, and everything in this table is a fact we invented t
 
 157. **Decided November 24, 2026: every coach suggestion offers Keep, Change and Skip (issue O46).** Greg redrew the draft as a card for each school day and asked that she be able to keep, change or remove any coach recommendation or suggestion, with one treatment everywhere. Each suggestion card is marked Suggested and ends with Keep, Change and Skip. Continue keeps every card she didn't skip, and a card she left alone enters the plan still Suggested. The draft is headed "Mallory's plan: Oct. 6 to 9" without the coach's opening paragraph, and the account section asks "Keep Mallory's plan?", labels its field with the line "Enter the email connected to your school:", and keeps Continue disabled until she types an email. New wording for Heather's review: Keep, Change, Skip, Kept, Skipped, "Mallory's plan: Oct. 6 to 9", "Keep Mallory's plan?" and "Enter the email connected to your school:". Whether the same three choices replace the choices on suggestions elsewhere, such as the review card in the game plan and the coach card on Today, is not decided yet.
 
+158. **Decided December 1, 2026: live mode sits beside the scripted demo (spec §21, F41).** Greg asked what he could build with Claude Code to make the alpha more than scripted while the search for the engineer goes on, and moved live mode ahead of the other three households. Live mode uses real accounts, a database, a live coach, a read-only Google Calendar and drive times for the team's test accounts, and it is never presented. Its controls sit in the debug menu, whose choice now reads "Scripted demo · Live mode" in place of "Scripted responses · A live model", because live mode changes more than the coach. These words are presenter controls and need no review from Heather. The live coach's own words come from the model, which is the one exception to every word coming from these fixtures and the reason live mode is never presented.
+
 # Appendix C: change log
+
+## Version 3.58, December 1, 2026
+
+Greg's decision to build live mode next (spec §21, F41). Version 3.57 is kept in the archive.
+
+| # | Change |
+| ----- | ----- |
+| 1 | Section 4, "Demo controls": the debug menu's choice reads "Scripted demo · Live mode", and the live mode controls are written: signing in to a test account, connecting a test calendar, starting a moment again, losing the database and the coach's daily limit. |
+| 2 | Appendix B item 158 records the decision. |
 
 ## Version 3.57, November 24, 2026
 
