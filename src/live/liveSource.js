@@ -1,28 +1,16 @@
 import { householdById } from '../demo/households.js';
+import { databaseTransport } from './database.js';
 import { freshDocument, stableJson } from './document.js';
 
-// The live source (spec §21, issue B2): the household's state is read from and written to the
-// database through one Netlify function, which holds the secret key. The browser never talks to
-// Supabase directly in this stage, and never holds a secret key.
+// The live source (spec §21, issues B2 and B3): the signed-in adult's household is read from and
+// written to Supabase through the database transport in src/live/database.js, under row-level
+// security. The browser holds only the publishable key and the adult's token.
 
-export const FUNCTION_PATH = '/.netlify/functions/household';
 export const SAVE_DELAY_MS = 800;
 export const REQUEST_TIMEOUT_MS = 8000;
 
-// The transport the app uses. Tests pass a fake in its place, so nothing reaches the network.
-export async function fetchTransport({ method, householdId, body, keepalive = false }) {
-  const response = await fetch(`${FUNCTION_PATH}?household=${encodeURIComponent(householdId)}`, {
-    method,
-    headers: body ? { 'content-type': 'application/json' } : undefined,
-    body: body ? JSON.stringify(body) : undefined,
-    keepalive,
-  });
-  const json = response.status === 204 ? null : await response.json().catch(() => null);
-  return { status: response.status, json };
-}
-
 export function createLiveSource({
-  transport = fetchTransport,
+  transport = databaseTransport,
   delay = SAVE_DELAY_MS,
   timeout = REQUEST_TIMEOUT_MS,
   setTimer = (fn, ms) => setTimeout(fn, ms),
@@ -33,6 +21,8 @@ export function createLiveSource({
   let lastWritten = null;
   let pending = null;
   let timer = null;
+  // The moment the household was last seeded at, which a household with no plan yet starts from.
+  let startMoment = null;
 
   const setStatus = (next) => {
     if (next === status) return;
@@ -74,6 +64,7 @@ export function createLiveSource({
       setStatus('loading');
       const response = await request({ method: 'GET', householdId });
       setStatus('ok');
+      startMoment = response.json?.seededMoment ?? null;
       if (response.status === 404) return null;
       lastWritten = stableJson(response.json.document);
       return response.json.document;
@@ -100,6 +91,8 @@ export function createLiveSource({
     },
     flush: () => write({ keepalive: true }),
     status: () => status,
+    // Where the household starts when it has no plan yet: C-01 for Charlotte's, C-04 for Edward's.
+    startMoment: () => startMoment,
     onStatus(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
@@ -108,6 +101,7 @@ export function createLiveSource({
       cancelTimer();
       pending = null;
       lastWritten = null;
+      startMoment = null;
       setStatus('ok');
     },
     // For tests: whether a write is waiting.

@@ -1,9 +1,12 @@
 import { datelineParts, formatDateline, formatTime } from '../../demo/calendar.js';
 import * as words from '../../copy/demo.js';
+import { fill } from '../../demo/today.js';
+import { TEST_ACCOUNTS } from '../../live/auth.js';
 import styles from './Demo.module.css';
 
 // The debug menu (spec §15, §21): the current moment and demo time, and how the demo runs, as the
-// scripted demo or live mode. Live mode is never on in a presented demo (AGENTS.md rule 15), and
+// scripted demo or live mode. Live mode shows one button for each test account until one signs in,
+// then who is signed in and the way back to the scripted demo (issue B3). Live mode is never on in a presented demo (AGENTS.md rule 15), and
 // the prototype always loads in the scripted demo. Its words are from fixtures section 4, "Demo
 // controls".
 export default function DebugMenu({ session, household, data }) {
@@ -25,7 +28,24 @@ export default function DebugMenu({ session, household, data }) {
           <button type="button" className={styles.secondary} onClick={data.returnToScripted}>{words.returnToScripted}</button>
         </>
       )}
-      {data.live && data.status !== 'unreachable' && <p className={styles.line}>{words.liveModeLine}</p>}
+      {data.live && data.status !== 'unreachable' && !data.account && (
+        <>
+          <p className={styles.line}>{words.liveModeLine}</p>
+          <div className={styles.row}>
+            {TEST_ACCOUNTS.map((account) => (
+              <button key={account.id} type="button" className={styles.secondary} onClick={() => data.signIn(account.id)}>
+                {fill(words.signInAs, { person: account.name })}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+      {data.live && data.status !== 'unreachable' && data.account && (
+        <>
+          <p className={styles.line}>{fill(words.signedInAs, { person: data.account.name })}</p>
+          <button type="button" className={styles.link} onClick={data.returnToScripted}>{words.signOutAndReturn}</button>
+        </>
+      )}
     </section>
   );
 }
