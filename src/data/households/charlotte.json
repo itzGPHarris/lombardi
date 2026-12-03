@@ -509,7 +509,7 @@
     },
     {"id":"westview","name":"Westview Kindergarten","kind":"school"},
     {"id":"westview-library","name":"Westview Kindergarten library","kind":"school","within":"westview"},
-    {"id":"willow","name":"Willow Yoga","kind":"place"},
+    {"id":"willow","name":"Willow Yoga","kind":"place","classes":[{"day":"thu","startTime":"12:15","endTime":"13:15"},{"day":"thu","startTime":"14:15","endTime":"15:15"},{"day":"sat","startTime":"08:30"}]},
     {"id":"studio-ten","name":"Studio Ten Dance","kind":"place"},
     {"id":"lakeside","name":"Lakeside Strings Music School","kind":"place"},
     {"id":"brightwater","name":"Brightwater Family Therapy","kind":"place"},
