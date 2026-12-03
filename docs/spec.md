@@ -1,8 +1,10 @@
 # **Most Valuable Parent (Lombardi): Product specification**
 
-*Investor prototype · Version 0.60 · December 2, 2026*
+*Investor prototype · Version 0.61 · December 2, 2026*
 
 ## **Summary of this version**
+
+Version 0.61 follows story fixtures 3.60, once live mode stage 2b's password sign-in was merged. Section 21 adds that every tab in one browser shares one sign-in, so being signed in as Charlotte and as Edward at once takes two browsers, two browser profiles or two devices (issue B14).
 
 Version 0.60 follows story fixtures 3.59 and Greg's decision on December 2, 2026 that live mode signs in with an email and a password typed into the debug menu, so it can sign in on the deploy preview and on a phone. The browser signs in to Supabase Auth itself, no function or environment variable holds a password, and the session stays in the browser across a reload until she signs out or chooses the scripted demo (§21, issue B14).
 
@@ -1899,7 +1901,7 @@ There are no frames for this section. Live mode uses the screens the scripted de
 
 ## **Behavior notes**
 
-* **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks for a test account's email and password, which the password manager fills, and then loads that account's household from the database. The browser signs in to Supabase Auth itself with the publishable key, so no Netlify function and no environment variable holds a password, and a wrong email or password shows the line in fixtures section 4. The session stays in the browser's storage, so a reload returns to the scripted demo as always, and choosing live mode again opens the household without asking for the password. Choosing the scripted demo, or Sign out and return to the scripted demo, signs out and returns to the seed at the current moment. The prototype always loads in the scripted demo.
+* **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks for a test account's email and password, which the password manager fills, and then loads that account's household from the database. The browser signs in to Supabase Auth itself with the publishable key, so no Netlify function and no environment variable holds a password, and a wrong email or password shows the line in fixtures section 4. The session stays in the browser's storage, so a reload returns to the scripted demo as always, and choosing live mode again opens the household without asking for the password. Choosing the scripted demo, or Sign out and return to the scripted demo, signs out and returns to the seed at the current moment. Every tab in one browser shares one sign-in, so being signed in as Charlotte and as Edward at once takes two browsers, two browser profiles or two devices. The prototype always loads in the scripted demo.
 * **One clock.** Live mode keeps the demo calendar. The household stays in the demo week, and every time written to the database is a demo time relative to `meta.demoWeekStart`, as §16 describes, so the scripted demo and live mode agree on what "this Tuesday" means. A real clock waits for the beta.
 * **Where a live household starts.** A test household is seeded from the scripted state of C-01, so C-02, Charlotte asking Edward, happens live. From there it moves only through what the signed-in adults do.
 * **Scripted steps in live mode.** Steps that stand in for the outside world, such as an arrival in a chat or Jenna's shared message, still play from Play the next step. Live mode replaces only three kinds of step: the answers of a person who is signed in, the coach's read-backs and answers for what she types, photographs or asks, and the events from her calendar.
@@ -1948,6 +1950,14 @@ Push notifications, the share menu, Apple Calendar and Outlook, the forwarding a
 # **Appendix A: Change log**
 
 This appendix tracks changes to the specification. The body above always reflects the latest version.
+
+## **v0.61, December 2, 2026**
+
+Follows story fixtures 3.60, after live mode stage 2b was merged.
+
+| # | Section | Change |
+| ----- | ----- | ----- |
+| 1 | §21 | "Turning it on" says that every tab in one browser shares one sign-in, so two accounts at once take two browsers, two browser profiles or two devices (issue B14). |
 
 ## **v0.60, December 2, 2026**
 

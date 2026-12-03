@@ -330,7 +330,7 @@ Do the first part before live mode stage 1 starts, and each later part before th
 
 **After stage 2b (B14)**
 
-1. Once stage 2b is merged, take the four `LIVE_` lines out of your local `.env`, because nothing reads them any more. Keep the two test accounts' passwords in your password manager, which fills them in the debug menu on the laptop and on your phone.
+1. Keep the four `LIVE_` lines in your local `.env`. The app no longer reads them, but `npm run test:policies` signs in with them for its run, and they never go to Netlify. Keep the two test accounts' passwords in your password manager too, which fills them in the debug menu on the laptop and on your phone.
 
 **Before stage 4 (B5)**
 

@@ -1,6 +1,6 @@
 # Demo fixtures: the MVP families
 
-*MVP (Lombardi) · Version 3.59 · December 2, 2026 · Charlotte and Edward only*
+*MVP (Lombardi) · Version 3.60 · December 2, 2026 · Charlotte and Edward only*
 
 # 1. What this document is for
 
@@ -4556,7 +4556,6 @@ These words are for presenters only and never appear in a presented demo (issue 
 | How the demo runs | Scripted demo · Live mode |
 | Live mode, before signing in | Line: Live mode uses the team's test accounts and invented data only. · Fields: Email · Password · Button: Sign in |
 | A sign-in that fails | Line: That email and password don't match a test account. |
-| Stage 2's sign-in, until stage 2b replaces it | Buttons, one for each test account, such as Sign in as Charlotte · Sign in as Edward. This row leaves these fixtures once stage 2b is merged (issue B14). |
 | Live mode, signed in | Signed in as the account's name, such as "Signed in as Charlotte" · Links: Connect a test Google Calendar · Sign out and return to the scripted demo |
 | Jumping to a moment or Reset in live mode | Sheet title: Start this moment again? · Line: This clears everything written to this household in live mode. · Buttons: Start it again · Keep what's written |
 | Live mode can't reach the database | Line: Live mode can't reach the database right now. · Button: Return to the scripted demo |
@@ -4903,6 +4902,14 @@ The user stories left gaps, and everything in this table is a fact we invented t
 159. **Decided December 2, 2026: live mode signs in with an email and a password (issue B14).** Live mode stage 2 signed in with one button for each test account, through a Netlify function that held each account's password, so it could only run on the team's own machines. Stage 3 plays requests between Greg's phone and a laptop through the deploy preview, and Greg chose the most secure way to sign in there: the browser signs in to Supabase itself with the email and password typed into the debug menu, filled by the password manager, so no function or environment variable holds a password, and row-level security protects the data on every site. It also shows that the live build requires sign-in. The "Sign in as" buttons give way to Email, Password and Sign in, with one line for a sign-in that fails. These words are presenter controls and need no review from Heather. The "Sign in as" buttons stay in section 4 as a marked row until stage 2b is merged, so the build that shows them still passes the fixtures test.
 
 # Appendix C: change log
+
+## Version 3.60, December 2, 2026
+
+Stage 2b's password sign-in is merged (PR #46, issue B14). Version 3.59 is kept in the archive.
+
+| # | Change |
+| ----- | ----- |
+| 1 | Section 4, "Demo controls": the marked row for stage 2's "Sign in as" buttons leaves, because the build no longer shows them. |
 
 ## Version 3.59, December 2, 2026
 
