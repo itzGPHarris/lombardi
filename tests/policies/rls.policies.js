@@ -176,7 +176,8 @@ describe('row-level security for live mode (B3)', () => {
     const { data: inHis } = await edward.client.from('household_members').select('user_id, role').eq('household_id', homes.edward);
     expect(inHis).toEqual([{ user_id: edward.userId, role: 'parent' }]);
     const { data: hers } = await charlotte.client.from('household_members').select('name').eq('household_id', homes.charlotte).order('name');
-    expect(hers.map((row) => row.name)).toEqual(['Charlotte', 'Claire', 'Edward']);
+    // Min-jung Park and Ms. Reyes have rows with no account since live mode stage 3 (B17, B23).
+    expect(hers.map((row) => row.name)).toEqual(['Charlotte', 'Claire', 'Edward', 'Min-jung Park', 'Ms. Reyes']);
   });
 
   it('9. Edward reads a request Charlotte sent him, and not one she sent Claire', async () => {
