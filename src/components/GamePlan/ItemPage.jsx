@@ -10,6 +10,7 @@ import { itemPageView } from '../../demo/tabs.js';
 import { nextScripted, playsFromTrigger, triggerItems } from '../../demo/steps.js';
 import useActions from '../../hooks/useActions.js';
 import * as people from '../../copy/people.js';
+import { useLiveCoach } from '../../live/CoachContext.js';
 import styles from './ItemPage.module.css';
 
 // An item's page (spec §8, "Item page"; frame 2853:14433 and the item pages added on Oct. 18): a page
@@ -39,13 +40,26 @@ export default function ItemPage({ itemId }) {
   const scripted = nextScripted(seed, session.momentId, session.played);
   const [note, setNote] = useState(null);
   const [moving, setMoving] = useState(null);
+  const coach = useLiveCoach();
   if (!view) return <PageShell title="" />;
   const childName = (id) => (id === 'family' ? people.family : seed.children.find((child) => child.id === id)?.name);
   const plan = (action) => dispatch({ type: 'GAME_PLAN', action });
   const plays = (trigger) => playsFromTrigger(scripted?.entry, trigger);
   const land = (key, said) => { plan({ type: 'LAND', id: view.id, key, said }); back(); };
 
+  // In live mode an item the coach suggested is added or turned down on its record (issue B9).
+  const live = Boolean(coach) && view.id.startsWith('cap-live-');
+  const dismiss = () => {
+    if (!live) return;
+    dispatch({ type: 'LIVE_COACH_ITEM', itemId: view.id, state: 'dismissed' });
+    back();
+  };
   const add = () => {
+    if (live) {
+      dispatch({ type: 'LIVE_COACH_ITEM', itemId: view.id, state: 'added' });
+      land(view.move.day, 'added');
+      return;
+    }
     const trigger = `review-add:${view.id}`;
     if (!plays(trigger)) return;
     dispatch({ type: 'STEP', trigger });
@@ -103,7 +117,7 @@ export default function ItemPage({ itemId }) {
               <span className={styles.suggestedMark}>{view.suggested.label}</span>
               <div className={styles.suggestedActions}>
                 <Button kind="primary" onClick={add}>{view.suggested.add}</Button>
-                <Button kind="text">{view.suggested.dismiss}</Button>
+                <Button kind="text" onClick={dismiss}>{view.suggested.dismiss}</Button>
               </div>
             </div>
           )}

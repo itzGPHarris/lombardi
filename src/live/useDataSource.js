@@ -9,6 +9,9 @@ import { useIncomingRequests, useSentRequests } from './useLiveRequests.js';
 import { linkFor, makeToken, requestRow, smsHref, tokenHash } from './requests.js';
 import { playsNextInLive } from './reducer.js';
 import { scriptedOutbox } from './OutboxContext.js';
+import { askCoach, readPhoto } from './coachClient.js';
+import { cardId, hasCard } from './coachItems.js';
+import { momentAt } from '../demo/tabs.js';
 
 // Connects the household session to its data source (spec §21, issues B2 and B3). In the scripted
 // demo it does nothing at all: it calls no source, sets no timer and adds no listener. In live mode
@@ -183,6 +186,75 @@ export function useDataSource(session, dispatch, { source: given, auth = default
     dispatch({ type: 'RETURN_TO_SCRIPTED' });
   }, [dispatch, source, auth]);
 
+  // The live coach (spec §21, issue B5). What she gives the coach goes to netlify/functions/coach.js,
+  // and the reply becomes records in her plan document. The scripted step for the capture plays instead
+  // once the day's limit is reached, as the limit line says.
+  const latest = useRef(session);
+  latest.current = session;
+  const demoTime = useCallback(() => {
+    const current = latest.current;
+    const { now } = momentAt(householdById(householdId).seed, current.momentId, current.played);
+    return current.at ? { ...now, time: current.at } : now;
+  }, [householdId]);
+  const coach = useMemo(() => {
+    if (!asParent || !ready) return null;
+    const scriptedTrigger = { today: 'capture:today', 'game-plan': 'capture:game-plan' };
+    const give = async ({ surface, text = '', photo }) => {
+      const waiting = photo ?? latest.current.coachLive?.photos?.[surface] ?? null;
+      const random = [...crypto.getRandomValues(new Uint8Array(6))].map((byte) => byte.toString(36)).join('');
+      const capture = { id: `cap-live-${random}`, at: demoTime(), entry: waiting ? 'photo' : 'typed', surface, text: text.trim(), hadImage: Boolean(waiting) };
+      dispatch({ type: 'LIVE_COACH_PENDING', surface, capture, preview: waiting?.preview ?? null });
+      const result = await askCoach({ kind: 'give', household: householdId, surface, text: capture.text, image: waiting?.image ?? null }, { source });
+      if (result.status === 'ok') dispatch({ type: 'LIVE_COACH_REPLY', capture, reply: result.reply });
+      else if (result.status === 'limited') {
+        dispatch({ type: 'LIVE_COACH_LIMITED' });
+        if (scriptedTrigger[surface]) dispatch({ type: 'STEP', trigger: scriptedTrigger[surface] });
+      } else dispatch({ type: 'LIVE_COACH_FAILED', surface, retry: { surface, text: capture.text, photo: waiting } });
+    };
+    return {
+      give,
+      retry() {
+        const failed = latest.current.coachLive?.failed;
+        if (failed) give(failed.retry);
+      },
+      // Camera and Attach open her device's own picker. The photo waits in the bar as a thumbnail
+      // until she gives it to the coach.
+      pickPhoto(surface) {
+        const input = window.document.createElement('input');
+        input.type = 'file';
+        input.accept = 'image/*';
+        input.onchange = () => {
+          const file = input.files?.[0];
+          if (!file) return;
+          readPhoto(file)
+            .then((photo) => dispatch({ type: 'LIVE_COACH_PHOTO', surface, photo }))
+            .catch(() => dispatch({ type: 'LIVE_COACH_FAILED', surface, retry: { surface, text: '', photo: null } }));
+        };
+        input.click();
+      },
+      dismissNotice: () => dispatch({ type: 'DISMISS_LIVE_NOTICE' }),
+      dismissFailed: () => dispatch({ type: 'DISMISS_LIVE_FAILED' }),
+    };
+  }, [asParent, ready, householdId, source, dispatch, demoTime]);
+
+  // A "No, I can't" the moment scripts no decline for (issue B20). The card is written as asking and
+  // saved before the call, so a reload or a second tab finds it and never asks twice.
+  const declines = session.coachLive?.declines;
+  useEffect(() => {
+    if (!asParent || !ready || !declines?.length) return;
+    for (const decline of declines) {
+      if (hasCard(latest.current.coach, decline.requestKey, decline.revision)) continue;
+      dispatch({ type: 'LIVE_DECLINE_ASKING', decline: { ...decline, at: demoTime() } });
+      const id = cardId(decline.requestKey, decline.revision);
+      new Promise((resolve) => { setTimeout(resolve, 0); })
+        .then(() => askCoach({ kind: 'decline', household: householdId, requestKey: decline.requestKey, item: decline.item, revision: decline.revision }, { source }))
+        .then((result) => {
+          if (result.status === 'limited') dispatch({ type: 'LIVE_COACH_LIMITED' });
+          dispatch({ type: 'LIVE_DECLINE_CARD', id, card: result.status === 'ok' ? result.reply.card : null });
+        });
+    }
+  }, [declines, asParent, ready, householdId, source, dispatch, demoTime]);
+
   const status = live && (signInError === 'unreachable' || requestsFailed) ? 'unreachable' : sourceStatus;
   return {
     live,
@@ -198,6 +270,8 @@ export function useDataSource(session, dispatch, { source: given, auth = default
     outbox,
     // The recipient's Today, drawn from the requests sent to him (spec §9 and §21).
     recipient: asRecipient && account ? { account, rows: incoming.rows ?? [], answer } : null,
+    // The live coach for the capture bars, or null outside live mode (src/live/CoachContext.js).
+    coach,
     // Play the next step also plays the answer of someone with no test account in live mode.
     playsNext: live && playsNextInLive(session),
   };

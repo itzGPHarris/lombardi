@@ -37,6 +37,8 @@ import { withLiveMode } from './live/reducer.js';
 import { useDataSource } from './live/useDataSource.js';
 import { OutboxContext } from './live/OutboxContext.js';
 import { seedWithLiveAnswers } from './live/requests.js';
+import { seedWithCoach } from './live/coachItems.js';
+import { CoachContext } from './live/CoachContext.js';
 import { settings, tabs } from './copy/navigation.js';
 
 // Root: the household session, tab routing, the pages opened inside a tab, the recipient's side
@@ -107,11 +109,15 @@ export default function App({ start = {}, embedded = false }) {
   // mode the answers to the requests she sent lie over the plan (spec §21, issue B4).
   const stored = householdById(session.householdId);
   const liveRows = session.coachMode === 'live' ? session.liveRequests?.rows : null;
+  // In live mode the coach's records lie over the plan too (src/live/coachItems.js, issue B9).
+  const liveCoach = session.coachMode === 'live' ? session.coach : null;
+  const cardAnswers = session.today?.cardAnswers;
   const household = useMemo(() => {
     const drafted = session.draftOutcome ? seedWithDraft(stored.seed, session.draftOutcome) : stored.seed;
-    const seed = liveRows?.length ? seedWithLiveAnswers(drafted, session.momentId, session.played, liveRows) : drafted;
+    const answered = liveRows?.length ? seedWithLiveAnswers(drafted, session.momentId, session.played, liveRows) : drafted;
+    const seed = liveCoach ? seedWithCoach(answered, session.momentId, session.played, liveCoach, { cardAnswers }) : answered;
     return seed === stored.seed ? stored : { ...stored, seed };
-  }, [stored, session.draftOutcome, liveRows, session.momentId, session.played]);
+  }, [stored, session.draftOutcome, liveRows, liveCoach, cardAnswers, session.momentId, session.played]);
   const isDesktop = useIsDesktop();
   const page = session.stack.at(-1);
 
@@ -176,6 +182,7 @@ export default function App({ start = {}, embedded = false }) {
     <SessionContext.Provider value={sessionValue}>
     <NavigationContext.Provider value={navigation}>
     <OutboxContext.Provider value={data.outbox}>
+    <CoachContext.Provider value={data.coach}>
       <PageFade pageKey={session.pageMoves ?? 0}>
         <Screen key={`${session.householdId}:${session.momentId}:${session.viewAs}:${session.visit}`} session={session} recipient={data.recipient} />
       </PageFade>
@@ -183,6 +190,7 @@ export default function App({ start = {}, embedded = false }) {
       {session.switcherOpen && (
         <HouseholdSwitcher session={session} dispatch={dispatch} household={household} embedded={embedded} onPhoneFrame={setPhoneFrame} data={data} />
       )}
+    </CoachContext.Provider>
     </OutboxContext.Provider>
     </NavigationContext.Provider>
     </SessionContext.Provider>

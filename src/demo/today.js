@@ -92,7 +92,9 @@ export function applySteps(moment, played = 0) {
   let state = moment.state ?? {};
   let now = moment.time;
   let sheet = null;
-  let strip = null;
+  // A read-back strip live mode lays over a moment before any step has played (src/live/coachItems.js).
+  // No scripted moment's state holds one.
+  let strip = state.readBackStrip ?? null;
   for (const step of steps) {
     now = step.at;
     const set = step.set ?? {};

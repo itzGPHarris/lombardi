@@ -1,6 +1,6 @@
 import { householdById } from '../demo/households.js';
 import { emptyGamePlan, emptyToday, momentState, placeFor } from '../demo/session.js';
-import { buildDocument } from './document.js';
+import { buildDocument, emptyCoach } from './document.js';
 
 // Turns the household session into the document live mode saves, and a saved document back into a
 // session (spec §21, issue B2). Only what the household has done is saved. Where she is in the app,
@@ -26,6 +26,8 @@ export function persistedSlice(session) {
     gamePlan: session.gamePlan,
     team: session.team,
     kids: session.kids,
+    // The live coach's records (src/live/coachItems.js), only ever held in live mode.
+    coach: session.coach ?? null,
   });
 }
 
@@ -46,5 +48,6 @@ export function restoreSession(document, state) {
     gamePlan: emptyGamePlan(document.gamePlan.opened, document.gamePlan.notes),
     team: { seen: document.team.seen },
     kids: { opened: document.kids.opened },
+    coach: document.coach ?? emptyCoach(),
   };
 }
