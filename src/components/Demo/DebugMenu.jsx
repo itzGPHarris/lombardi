@@ -10,16 +10,21 @@ import styles from './Demo.module.css';
 // in, then shows who is signed in and the way back to the scripted demo (issue B14). Live mode is never on in a presented demo (AGENTS.md rule 15), and
 // the prototype always loads in the scripted demo. Its words are from fixtures section 4, "Demo
 // controls".
+// A recipient, such as Edward, has no moment or demo time of his own: his Today is drawn from the
+// requests sent to him, so the two lines are hidden rather than showing his idle scripted session
+// (issue B42).
 export default function DebugMenu({ session, household, data }) {
   const parts = datelineParts(session.now, household.seed.meta.demoWeekStart);
   const signedOut = data.live && data.status !== 'unreachable' && !data.account;
   return (
     <section className={styles.section}>
       <h3 className={styles.sectionTitle}>{words.debugMenu}</h3>
-      <dl className={styles.facts}>
-        <div><dt>{words.currentMoment}</dt><dd>{session.momentId}</dd></div>
-        <div><dt>{words.demoTime}</dt><dd>{formatDateline(parts)}, {formatTime(session.now.time)}</dd></div>
-      </dl>
+      {!data.recipient && (
+        <dl className={styles.facts}>
+          <div><dt>{words.currentMoment}</dt><dd>{session.momentId}</dd></div>
+          <div><dt>{words.demoTime}</dt><dd>{formatDateline(parts)}, {formatTime(session.now.time)}</dd></div>
+        </dl>
+      )}
       <div className={styles.row}>
         <button type="button" className={styles.choice} aria-pressed={!data.live} onClick={data.live ? data.returnToScripted : undefined}>{words.scriptedDemo}</button>
         <button type="button" className={styles.choice} aria-pressed={data.live} onClick={data.live ? undefined : data.chooseLive}>{words.liveMode}</button>
