@@ -5,7 +5,8 @@
 [build.environment]
   NODE_VERSION = "22.13.1"
 
-# Live mode's functions (spec §21). Debug only. None is deployed between stage 2b and stage 3.
+# Live mode's functions (spec §21). Debug only. Since stage 3, request-link.js opens the web page for
+# someone without MVP (issue B4).
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
@@ -17,3 +18,17 @@
   command = "npm run dev"
   targetPort = 5173
   port = 8888
+
+# The web page a link opens in live mode (issue B4). The token sits after the #, so it never reaches
+# the server; these headers keep the page out of search and out of any Referer.
+[[redirects]]
+  from = "/r"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/r"
+  [headers.values]
+    Referrer-Policy = "no-referrer"
+    X-Robots-Tag = "noindex"
+    Cache-Control = "no-store"

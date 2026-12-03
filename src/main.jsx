@@ -11,7 +11,12 @@ const params = new URLSearchParams(window.location.search);
 const root = createRoot(document.getElementById('root'));
 
 // The shell gallery exists only in development, for comparing shells with their reference boards.
-if (import.meta.env.DEV && params.has('shell')) {
+if (window.location.pathname === '/r' || window.location.pathname === '/r/') {
+  // The web page a link opens for someone without MVP in live mode (spec §9 and §21, issue B4). The
+  // token is after the #, so it never reaches the server's logs.
+  const { default: LinkPage } = await import('./components/Requests/LinkPage.jsx');
+  root.render(<StrictMode><LinkPage token={window.location.hash.slice(1)} /></StrictMode>);
+} else if (import.meta.env.DEV && params.has('shell')) {
   const { default: ShellGallery } = await import('./demo/ShellGallery.jsx');
   root.render(<StrictMode><ShellGallery type={params.get('shell')} scrolled={params.has('scrolled')} parentInitial="C" /></StrictMode>);
 } else {

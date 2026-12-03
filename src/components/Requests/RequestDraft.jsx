@@ -4,6 +4,7 @@ import Button from '../shared/Button.jsx';
 import { useNavigation } from '../Layout/navigation.js';
 import { useSession } from '../../demo/SessionContext.js';
 import { draftView } from '../../demo/requests.js';
+import { useOutbox } from '../../live/OutboxContext.js';
 import styles from './Requests.module.css';
 
 // The draft (spec §9, "The draft screen"): a composer with Back, the address line, the text the coach
@@ -13,9 +14,13 @@ import styles from './Requests.module.css';
 // plays the moment's step for it and returns her where she was; Back changes nothing. A request has
 // no Undo once it has gone (spec §5). A handoff is staged: it returns her at once, and its task is on
 // her list (spec §9, "Every handoff leaves a task").
+// The text she sends goes to the outbox first. In live mode that writes the request as she sent it,
+// and a request that goes by text message hands her to her own Messages app with the text and the
+// link filled in (spec §21, issue B4). In the scripted demo the outbox does nothing.
 export default function RequestDraft({ requestId }) {
   const { session, dispatch, household } = useSession();
   const { back } = useNavigation();
+  const outbox = useOutbox();
   const seed = household.seed;
   const view = useMemo(
     () => draftView({ seed, momentId: session.momentId, played: session.played, requestId }),
@@ -24,10 +29,12 @@ export default function RequestDraft({ requestId }) {
   const [text, setText] = useState(view?.text ?? '');
   if (!view) return <ComposerShell heading="" onBack={back} />;
   const send = () => {
+    const handoff = outbox.send({ requestId: view.id, text });
     dispatch({ type: 'STEP', trigger: `send:${view.id}` });
     back();
     // Sent from Ask for help, she returns to the item's page, which now shows the person asked.
     if (session.stack.at(-2)?.kind === 'ask-for-help') back();
+    if (handoff) window.location.href = handoff;
   };
   return (
     <ComposerShell heading="" onBack={back} primary={<Button kind="primary" full disabled={!text.trim()} onClick={send}>{view.send}</Button>}>

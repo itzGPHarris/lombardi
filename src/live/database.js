@@ -14,7 +14,8 @@ import { browserClient, supabaseConfig } from './supabase.js';
 //                                      when the household has no usable plan yet
 //   POST { action: 'seed', momentId }  Writes that moment's fresh state as the plan and records the
 //                                      re-seed on the household, whose time the database sets, since
-//                                      the browser never reads the clock
+//                                      the browser never reads the clock. The requests she sent are
+//                                      cleared beside it, by src/live/requestsDatabase.js
 //   PUT { document }                   Replaces the plan, after checking its shape
 //
 // The household is the one where the signed-in adult is a parent and whose seed matches the
@@ -23,6 +24,20 @@ import { browserClient, supabaseConfig } from './supabase.js';
 // the database. A circle member's place in another household never opens its plan.
 
 const reply = (status, json = null) => ({ status, json });
+
+// The household where the adult is a parent and whose seed is the session's, or null.
+export async function parentHousehold(supabase, userId, seedId) {
+  const { data, error } = await supabase.from('household_members')
+    .select('household_id, households!inner(id, seed_id, seeded_moment)')
+    .eq('user_id', userId)
+    .eq('role', 'parent')
+    .eq('households.seed_id', seedId)
+    .order('household_id')
+    .limit(1);
+  if (error) throw error;
+  const row = data?.[0];
+  return row ? { id: row.household_id, seededMoment: row.households.seeded_moment } : null;
+}
 
 export function createDatabaseTransport({
   client = browserClient,
@@ -42,18 +57,8 @@ export function createDatabaseTransport({
   const findHousehold = async (supabase, userId, householdId) => {
     const key = `${userId}:${householdId}`;
     if (found.has(key)) return found.get(key);
-    const { data, error } = await supabase.from('household_members')
-      .select('household_id, households!inner(id, seed_id, seeded_moment)')
-      .eq('user_id', userId)
-      .eq('role', 'parent')
-      .eq('households.seed_id', householdId)
-      .order('household_id')
-      .limit(1);
-    if (error) throw error;
-    const row = data?.[0];
-    if (!row) return null;
-    const household = { id: row.household_id, seededMoment: row.households.seeded_moment };
-    found.set(key, household);
+    const household = await parentHousehold(supabase, userId, householdId);
+    if (household) found.set(key, household);
     return household;
   };
 
