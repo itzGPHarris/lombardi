@@ -1,8 +1,10 @@
 # **Most Valuable Parent (Lombardi): Product specification**
 
-*Investor prototype · Version 0.61 · December 2, 2026*
+*Investor prototype · Version 0.62 · December 2, 2026*
 
 ## **Summary of this version**
+
+Version 0.62 follows live mode stage 3. Section 21's data model gives a household member one of three roles, parent, circle or people, because a request can go to one of her people, such as Min-jung in C-06 (issues B17 and B22).
 
 Version 0.61 follows story fixtures 3.60, once live mode stage 2b's password sign-in was merged. Section 21 adds that every tab in one browser shares one sign-in, so being signed in as Charlotte and as Edward at once takes two browsers, two browser profiles or two devices (issue B14).
 
@@ -1920,7 +1922,7 @@ The plan itself is one document per household, in the seed's shape from §16. Pe
 | Table | What a row is | Who can read it |
 | ----- | ----- | ----- |
 | `households` | A test household, with the seed it came from and the moment it was seeded at | Its members |
-| `household_members` | One adult's place in one household, with their role: parent or circle | That adult and the household's parents |
+| `household_members` | One adult's place in one household, with their role: parent, circle or people. An adult with no test account, such as Min-jung or Ms. Reyes, has a row with no account, so a request can name them. | That adult and the household's parents |
 | `plans` | The household's session state as one JSON document | The household's parents |
 | `requests` | One request from a parent to one adult, with exactly what she sent, its status and the answer | The parent who sent it and the adult it went to |
 | `request_links` | A token for a person without MVP, made from at least 128 random bits, with an expiry | No one directly. A Netlify function exchanges a valid token for that one request. |
@@ -1950,6 +1952,14 @@ Push notifications, the share menu, Apple Calendar and Outlook, the forwarding a
 # **Appendix A: Change log**
 
 This appendix tracks changes to the specification. The body above always reflects the latest version.
+
+## **v0.62, December 2, 2026**
+
+Follows live mode stage 3.
+
+| # | Section | Change |
+| ----- | ----- | ----- |
+| 1 | §21 | `household_members` holds the role people beside parent and circle, and a row with no account for an adult who has no test account (issues B17 and B22). |
 
 ## **v0.61, December 2, 2026**
 
