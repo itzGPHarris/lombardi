@@ -1,6 +1,6 @@
 # Demo fixtures: the MVP families
 
-*MVP (Lombardi) · Version 3.60 · December 2, 2026 · Charlotte and Edward only*
+*MVP (Lombardi) · Version 3.61 · December 2, 2026 · Charlotte and Edward only*
 
 # 1. What this document is for
 
@@ -4395,6 +4395,7 @@ These are the labels, headings, buttons and placeholders on the demo screens tha
 | The recipient's buttons | Yes, I can · No, I can't, on each item |
 | Button when changing an answer with a note | Send answer |
 | After answering, on the web page | Charlotte can see your answer. If anything changes, change your answer here. |
+| Web page when a link no longer opens | Under the wordmark: This link has expired or isn't complete. Ask the person who sent it to send it again. The page names no one, because a link that doesn't open tells the page nothing about the request (issue B19). |
 | Link in the text message | mvp.example/r/ followed by the request's code, such as "mvp.example/r/k7m2" |
 
 ## Game plan
@@ -4901,7 +4902,18 @@ The user stories left gaps, and everything in this table is a fact we invented t
 
 159. **Decided December 2, 2026: live mode signs in with an email and a password (issue B14).** Live mode stage 2 signed in with one button for each test account, through a Netlify function that held each account's password, so it could only run on the team's own machines. Stage 3 plays requests between Greg's phone and a laptop through the deploy preview, and Greg chose the most secure way to sign in there: the browser signs in to Supabase itself with the email and password typed into the debug menu, filled by the password manager, so no function or environment variable holds a password, and row-level security protects the data on every site. It also shows that the live build requires sign-in. The "Sign in as" buttons give way to Email, Password and Sign in, with one line for a sign-in that fails. These words are presenter controls and need no review from Heather. The "Sign in as" buttons stay in section 4 as a marked row until stage 2b is merged, so the build that shows them still passes the fixtures test.
 
+160. **Decided December 2, 2026, after live mode stage 3: four live mode questions (issues B9, B18, B19 and B20).** In live mode the recipient's Today is drawn at the demo time of the newest request he received, because his phone has no moment of its own, so a request from the evening before reads "Sent 8:52pm" where the scripted C-04b reads "Sent yesterday, 8:52pm". Greg accepted that as a live mode difference until the beta brings a real clock (B18). A link that no longer opens shows one line on the web page, which names no one because the page learns nothing from a link that fails, and it goes to Heather with her next batch because a person outside the team can see it (B19). A decline the moment doesn't script gets its coach card from the live coach in live mode stage 4 rather than a scripted line (B20). And the live coach's new items are stored as records in the household's plan document and laid over the scripted plan, as stage 3 lays answers over it, rather than copying every item into the database first (B9, option 1). The second way stays on B9 for the technical lead.
+
 # Appendix C: change log
+
+## Version 3.61, December 2, 2026
+
+Greg's decisions after live mode stage 3 (issues B9, B18, B19 and B20). Version 3.60 is kept in the archive.
+
+| # | Change |
+| ----- | ----- |
+| 1 | Section 4, "Requests": the web page when a link no longer opens reads "This link has expired or isn't complete. Ask the person who sent it to send it again." |
+| 2 | Appendix B item 160 records the decisions. |
 
 ## Version 3.60, December 2, 2026
 

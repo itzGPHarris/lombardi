@@ -425,11 +425,15 @@ When the work is done, commit with npm run check && git commit. Play C-02 with C
 ```text
 This session builds live mode stage 4, the line "B5: the live coach" under "Next: live mode" in docs/backlog.md.
 
-Read AGENTS.md, "Live mode", and rules 7, 8, 10 and 15. Read docs/spec.md sections 6, 7, 14 and 21, docs/story-fixtures.md section 2 and the moments C-01, C-03a, C-08 and C-08b, the row B5 in docs/issues.csv, and the code the earlier stages added.
+Read AGENTS.md, "Live mode", and rules 7, 8, 10 and 15. Read docs/spec.md sections 5, 6, 7, 14 and 21, docs/story-fixtures.md section 2, section 4, "Requests", and the moments C-01, C-03a, C-08 and C-08b, the rows B5, B9, B19, B20 and B24 in docs/issues.csv, and the code the earlier stages added.
 
 Wire the debug menu's live mode to a live coach through netlify/functions/coach.js. The function checks that the caller is a signed-in test account, reads the model from COACH_MODEL, and refuses calls once the day's cost passes COACH_DAILY_LIMIT_USD, showing the fixtures' line for the limit. Put the model behind one coach interface in src/live/, so changing provider changes one file. Build the coach's instructions from spec section 14 and fixtures section 2, and give it the household's plan and the children's facts from the plan document, never a chat, a group post or a reply.
 
 What she types or photographs in the capture bar on Today, the Coach tab or the game plan comes back as a read-back in the shape section 7 gives, with each item it adds marked Suggested, a source link to the capture, and a note of how sure the coach is. A question on the Coach tab comes back as an answer under section 14, with the family details it used. Run the voice check on every live line and log each call to coach_calls with its kind, tokens, cost, time taken and voice check result, and never its text. A line that fails the voice check still shows. A slow or failed call keeps the thinking dots for up to 20 seconds, then shows the capture failure words.
+
+What the coach adds is kept as records in the household's plan document, each with its capture and how sure the coach is, and laid over the scripted plan the way stage 3 lays answers over it (src/live/requests.js), so the screens draw the coach's items without knowing they are live. Greg chose this over copying every item into the database first (spec section 21, standing decision 4; issue B9). Extend src/live/document.js and its checks, and the database trigger if it needs to, so a document with coach items still passes.
+
+When a person answers "No, I can't" and the moment scripts no decline, the live coach writes the coach card that recommends a way forward, following section 14 and the coach card rules in section 5 (issue B20). The web page for a link that no longer opens shows the line fixtures section 4 now gives under the wordmark (issue B19). Watch for issue B24 during the two-device checks, and fix it if it shows.
 
 Add a script that sends the captures in Charlotte's fixtures through the live coach and writes a report of how each read-back differs from what the fixtures expect. Name the new package, @anthropic-ai/sdk, in the plan for Greg to approve.
 
