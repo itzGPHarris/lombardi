@@ -41,6 +41,7 @@ This file holds IDs and sequence. Nothing else.
 3. O17: the plan screen's words
 4. R15: who writes the two approved articles
 5. O35, O36: the new onboarding wording in fixtures Appendix B items 155 and 156
+6. B19: the web page's line for a request link that no longer opens
 
 ### Step 5: The missing frames
 
@@ -84,7 +85,7 @@ X3, D3, T27, O9, T8, T32, T36, T37, T38, T39, T40, T43, T44, T45, T46, T47, T48,
 3. B3: test accounts and permissions
 4. B14: password sign-in, so the deploy preview and a phone can sign in (live mode stage 2b)
 5. B4: live requests between two devices
-6. B5: the live coach
+6. B5, B9, B19, B20: the live coach, its items laid over the plan, the expired link's line and the coach card for an unscripted decline
 7. B6: a test Google Calendar, read-only
 8. B7: drive times
 

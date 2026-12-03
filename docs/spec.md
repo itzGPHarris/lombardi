@@ -1,8 +1,10 @@
 # **Most Valuable Parent (Lombardi): Product specification**
 
-*Investor prototype · Version 0.62 · December 2, 2026*
+*Investor prototype · Version 0.63 · December 2, 2026*
 
 ## **Summary of this version**
+
+Version 0.63 follows story fixtures 3.61 and Greg's decisions after live mode stage 3. In live mode the recipient's Today is drawn at the newest request's demo time (B18). The live coach writes the coach card for a decline the moment doesn't script (B20). Items the live coach adds are kept as records in the plan document and laid over the scripted plan, as answers are (B9).
 
 Version 0.62 follows live mode stage 3. Section 21's data model gives a household member one of three roles, parent, circle or people, because a request can go to one of her people, such as Min-jung in C-06 (issues B17 and B22).
 
@@ -1904,13 +1906,14 @@ There are no frames for this section. Live mode uses the screens the scripted de
 ## **Behavior notes**
 
 * **Turning it on.** The debug menu's choice between the scripted demo and live mode is the switch. Choosing live mode asks for a test account's email and password, which the password manager fills, and then loads that account's household from the database. The browser signs in to Supabase Auth itself with the publishable key, so no Netlify function and no environment variable holds a password, and a wrong email or password shows the line in fixtures section 4. The session stays in the browser's storage, so a reload returns to the scripted demo as always, and choosing live mode again opens the household without asking for the password. Choosing the scripted demo, or Sign out and return to the scripted demo, signs out and returns to the seed at the current moment. Every tab in one browser shares one sign-in, so being signed in as Charlotte and as Edward at once takes two browsers, two browser profiles or two devices. The prototype always loads in the scripted demo.
-* **One clock.** Live mode keeps the demo calendar. The household stays in the demo week, and every time written to the database is a demo time relative to `meta.demoWeekStart`, as §16 describes, so the scripted demo and live mode agree on what "this Tuesday" means. A real clock waits for the beta.
+* **One clock.** Live mode keeps the demo calendar. The household stays in the demo week, and every time written to the database is a demo time relative to `meta.demoWeekStart`, as §16 describes, so the scripted demo and live mode agree on what "this Tuesday" means. A recipient signed in on his own device has no moment of his own, so his Today is drawn at the demo time of the newest request he received, and a request from the evening before reads "Sent 8:52pm" where the scripted demo reads "Sent yesterday, 8:52pm". Greg accepted that difference on December 2, 2026 (issue B18). A real clock waits for the beta.
 * **Where a live household starts.** A test household is seeded from the scripted state of C-01, so C-02, Charlotte asking Edward, happens live. From there it moves only through what the signed-in adults do.
 * **Scripted steps in live mode.** Steps that stand in for the outside world, such as an arrival in a chat or Jenna's shared message, still play from Play the next step. Live mode replaces only three kinds of step: the answers of a person who is signed in, the coach's read-backs and answers for what she types, photographs or asks, and the events from her calendar.
 * **Jumping and resetting.** Jumping to a moment in the switcher, or Reset, re-seeds the test household from that moment's scripted state after she confirms, because the database holds one version of the week. Everything written in live mode is cleared.
 * **Her calendar's events.** Real events have real dates. Live mode places each event from the current real week on the same weekday and time in the demo week, so a real Thursday dentist appointment lands on the demo Thursday. This keeps the demo calendar the only calendar and still shows how untidy real calendars are, with recurring events, all-day events and events with no place.
 * **A second device replaces View as.** In live mode Edward's side is Edward's own account in another browser or on another phone, and View as is hidden, because the point is two people on two devices.
 * **The coach's words.** Live output follows §14. The voice check runs on every live line and records each failure in the cost log rather than hiding the line, because the failures are what the spike is for.
+* **A decline nobody scripted.** When a person answers "No, I can't" and the moment scripts no decline, the live coach writes the coach card that recommends a way forward, under §14 and the coach card rules in §5 (issue B20).
 * **People stay people.** The model writes only as the coach. Edward's and Ruth's answers come from whoever is signed in as them, never from the model (§15).
 * **When a service fails.** If the model is slow or down, the capture keeps the thinking dots for up to 20 seconds and then shows the capture failure in fixtures section 4, and the plan, Today and the game plan keep working from the database. If the database can't be reached, the prototype says so and offers the scripted demo.
 * **Cost.** Every model and maps call is logged with its cost and time taken. The coach function refuses calls once the day's limit, set in an environment variable, is reached.
@@ -1933,7 +1936,7 @@ The plan itself is one document per household, in the seed's shape from §16. Pe
 1. **Live mode sits beside the scripted demo and is never presented.** The scripted demo exists so investor demos never depend on a network or a model's wait, and live mode depends on both. AGENTS.md rule 15 still holds.
 2. **It is a spike for learning, not the beta.** The technical lead decides the beta's architecture. Live mode's job is to make the questions in "MVP beta: architecture and the person to lead it" concrete, so the lead starts from a working draft.
 3. **Invented data and test accounts only.** No real child's name, school, schedule or health detail enters live mode, the team's own children included, until a privacy lawyer has reviewed how MVP stores it. Google Calendar connects only calendars made for testing.
-4. **The plan is a document, and people and requests are tables.** Who can see what across households is the beta's hardest question, so it is modeled for real. Modeling every kind of plan item now would rebuild the seed in tables the lead will redesign anyway.
+4. **The plan is a document, and people and requests are tables.** Who can see what across households is the beta's hardest question, so it is modeled for real. Modeling every kind of plan item now would rebuild the seed in tables the lead will redesign anyway. The screens still work the plan out from the scripted moment, so live mode lays what really happened over it: answers from the requests table (stage 3), and items the live coach adds, which are kept as records in the plan document with the capture they came from (stage 4). Greg chose this on December 2, 2026 over copying every item into the database first, which stays a question for the lead (issue B9).
 5. **Keys stay on the server, and every function checks the caller.** The Netlify site is public, so each function accepts only a signed-in test account and the coach has a daily cost limit. The browser holds only Supabase's public key, which row-level security makes safe to expose. Passwords live only in the team's password managers: the browser signs in to Supabase Auth directly, so no function or environment variable holds one (issue B14, decided December 2, 2026).
 6. **Every vendor sits behind one interface.** The data interface and the coach interface are each one module, so changing a provider changes one file, as the architecture document recommends.
 7. **MVP sends no text messages or email itself.** A request to someone without MVP goes through her own Messages app, which keeps "Nothing goes to another person unless the parent sends it herself" literally true and needs no carrier registration.
@@ -1952,6 +1955,16 @@ Push notifications, the share menu, Apple Calendar and Outlook, the forwarding a
 # **Appendix A: Change log**
 
 This appendix tracks changes to the specification. The body above always reflects the latest version.
+
+## **v0.63, December 2, 2026**
+
+Follows story fixtures 3.61 and Greg's decisions after live mode stage 3.
+
+| # | Section | Change |
+| ----- | ----- | ----- |
+| 1 | §21 | "One clock": the recipient's Today in live mode is drawn at the newest request's demo time (B18). |
+| 2 | §21 | Standing decision 4: answers and the live coach's items are laid over the scripted plan, and the coach's items are records in the plan document (B9). |
+| 3 | §21 | The live coach writes the coach card for a decline the moment doesn't script (B20). |
 
 ## **v0.62, December 2, 2026**
 
