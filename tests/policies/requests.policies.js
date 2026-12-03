@@ -36,9 +36,12 @@ const suffix = randomBytes(4).toString('hex');
 const token = () => randomBytes(32).toString('base64url');
 const hashOf = (value) => createHash('sha256').update(value).digest('hex');
 
-// A request as the browser writes it, from the seed, under a key no live session uses.
+// A request as the browser writes it, from the seed, under a key no live session uses. A request the
+// seed sends only in a later step, such as req-reyes-fair, has no sent time, and the browser uses the
+// send step's time (src/live/requests.js, requestRow), so this uses req-reyes-fri's time.
 const fromSeed = (requestId, householdId, recipientId, senderId) => {
   const request = seed.requests.find((entry) => entry.id === requestId);
+  const sent = request.sent ?? seed.requests.find((entry) => entry.id === 'req-reyes-fri').sent;
   return {
     household_id: householdId,
     sender_id: senderId,
@@ -48,9 +51,9 @@ const fromSeed = (requestId, householdId, recipientId, senderId) => {
     heading: request.heading,
     text: request.text,
     items: request.items.map((entry) => entry.item),
-    lines: request.items.map((entry) => ({ item: entry.item, label: entry.label, time: request.sent, chips: [] })),
+    lines: request.items.map((entry) => ({ item: entry.item, label: entry.label, time: sent, chips: [] })),
     channel: request.channel,
-    sent: request.sent,
+    sent,
   };
 };
 
