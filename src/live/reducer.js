@@ -91,8 +91,7 @@ function coachAction(state, action) {
       coachLive: { ...live, pending: { surface: action.surface, capture: action.capture, preview: action.preview ?? null }, failed: null, photos: { ...live.photos, [action.surface]: null } },
     };
     case 'LIVE_COACH_REPLY': {
-      const previews = action.preview ? { ...(live.previews ?? {}), [action.capture.id]: action.preview } : live.previews;
-      const next = { ...state, coach: withReply(coachOf(state), action.capture, action.reply), coachLive: { ...live, pending: null, previews } };
+      const next = { ...state, coach: withReply(coachOf(state), action.capture, action.reply), coachLive: { ...live, pending: null } };
       if (action.capture.surface === 'game-plan') return { ...next, gamePlan: { ...next.gamePlan, stripGone: false } };
       return next;
     }

@@ -205,7 +205,7 @@ export function useDataSource(session, dispatch, { source: given, auth = default
       const capture = { id: `cap-live-${random}`, at: demoTime(), entry: waiting ? 'photo' : 'typed', surface, text: text.trim(), hadImage: Boolean(waiting) };
       dispatch({ type: 'LIVE_COACH_PENDING', surface, capture, preview: waiting?.preview ?? null });
       const result = await askCoach({ kind: 'give', household: householdId, surface, text: capture.text, image: waiting?.image ?? null }, { source });
-      if (result.status === 'ok') dispatch({ type: 'LIVE_COACH_REPLY', capture, reply: result.reply, preview: waiting?.preview ?? null });
+      if (result.status === 'ok') dispatch({ type: 'LIVE_COACH_REPLY', capture, reply: result.reply });
       else if (result.status === 'limited') {
         dispatch({ type: 'LIVE_COACH_LIMITED' });
         if (scriptedTrigger[surface]) dispatch({ type: 'STEP', trigger: scriptedTrigger[surface] });
