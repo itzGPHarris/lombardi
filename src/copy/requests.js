@@ -29,3 +29,5 @@ export const linkBase = 'mvp.example/r/';
 export const statusAsked = 'Asked {person}';
 export const statusYes = '{person}: yes';
 export const statusCant = "{person} can't";
+// Fixtures section 4, "Requests": the web page when a link no longer opens (issue B19).
+export const linkExpired = "This link has expired or isn't complete. Ask the person who sent it to send it again.";
