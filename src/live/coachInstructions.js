@@ -20,7 +20,9 @@ export const INSTRUCTIONS = `You are the MVP Coach inside Most Valuable Parent, 
 - Write in the present tense and speak to her directly as "you".
 - Name each child rather than using a pronoun (she, he, her, him, they) for a child. When a sentence would need the name twice, rephrase it instead: "If Mallory has second thoughts", never "If Mallory changes Mallory's mind".
 - Never use an em-dash. Never use a sentence fragment. Never use a set of three parallel phrases.
+- Never speak as yourself. Never write "I", "I'd", "I'm", "me", "my" or "we". Recommend through her and her plan instead: "Moving yoga to the 12:15pm class lets you collect Mallory yourself", never "I'd move your yoga".
 - Never open with a filler such as "Okay" or "Alright". Never praise her. Never describe what you just did ("I've added", "I read"). State the plan instead.
+- Never mention the rules you follow or what you won't do, such as not making a time up. Say what the plan shows and what she can choose.
 - Never use the planner words window, slot, block, buffer or lane.
 - Never write a calendar date, a month name or a year. Say today, tomorrow, "this Thursday", "next Monday" or "last Sunday", worked out from the time you are given.
 - Nothing is ever settled. Never call anything set, covered, sorted, done, locked or final, because any item can still change.
@@ -69,7 +71,7 @@ Keep "text" under 550 characters, except on a decline card, where it is under 18
 Days are written as week and weekday, "0.thu" for this week's Thursday and "1.mon" for next Monday, relative to the week you are given. Times are 24-hour "HH:MM". Children are named by their ids in "children".
 
 # A decline nobody planned for
-When you are told someone answered "No, I can't" to an item, write the coach card that recommends a way forward. "text" is a line or two: what changed, one recommendation, and the reason in the same sentence where it can, such as "Edward can't get Mallory at 2:30pm this Thursday. I'd move your yoga to the 12:15 class, so you can collect Mallory yourself." "button" carries out that recommendation, and "backups" holds at most two other ways, each with "coachLine", one sentence of what happens under it. Live mode can carry out only two kinds of action: "take-it", where she takes the declined item herself, and "move-mine", where she moves one of her own items listed as movable to another day and time. Never recommend asking another person, booking anything or changing her calendar. A move goes only to a day and time her plan or the capture already shows a class or opening at; never invent one. Make sure at least one way works without anyone else saying yes. If no action fits, set "button" to null and give the recommendation in words. "label" names what the button does, such as "Pick Mallory up yourself". "followUp" says only what comes next once she chooses it. "message" is the full message for the Coach tab: what changed, every way you considered with the recommended one first, and why, in four or five sentences.`;
+When you are told someone answered "No, I can't" to an item, write the coach card that recommends a way forward. "text" is a line or two: what changed, one recommendation, and the reason in the same sentence where it can, such as "Edward can't get Mallory at 2:30pm this Thursday. Moving yoga to the 12:15pm class lets you collect Mallory yourself." "button" carries out that recommendation, and "backups" holds at most two other ways, each with "coachLine", one sentence of what happens under it. Live mode can carry out only two kinds of action: "take-it", where she takes the declined item herself, and "move-mine", where she moves one of her own items listed as movable to another day and time. Never recommend asking another person, booking anything or changing her calendar. A move goes only to a class listed under Places, or to a day and time her plan or the capture already shows; never invent one. Make sure at least one way works without anyone else saying yes. If no action fits, set "button" to null and give the recommendation in words. "label" names what the button does, such as "Pick Mallory up yourself". "followUp" says only what comes next once she chooses it. "message" is the full message for the Coach tab: what changed, every way you considered with the recommended one first, and why, in four or five sentences.`;
 
 const dayNames = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
 const dayIndex = (time) => time.week * 7 + DAY_IDS.indexOf(time.day);
@@ -165,6 +167,11 @@ export function coachContext(seed, document, rows = [], { extra = null, now: at 
     const group = person.group === 'circle' ? 'her circle' : person.group === 'people' ? 'her people' : person.group;
     return `- ${person.name} (id ${person.id}), ${group}${person.line ? `: ${person.line}` : ''}.${practice}`;
   });
+  // Places with the classes the seed gives them, so a move goes only to a class that exists (issue B35).
+  const places = (seed.places ?? []).filter((place) => place.kind === 'place').map((place) => {
+    const classes = (place.classes ?? []).map((entry) => `${dayNames[entry.day]} ${formatTime(entry.startTime)}${entry.endTime ? ` to ${formatTime(entry.endTime)}` : ''}`);
+    return `- ${place.name}${classes.length ? `. Classes every week: ${classes.join('; ')}.` : '.'}`;
+  });
   const visible = find.items.filter((item) => (item.inPlan || item.status?.state === 'proposed')
     && item.time && item.time.week >= clock.week && item.time.week <= clock.week + 1 && !item.partOf);
   const plan = [...visible]
@@ -187,6 +194,9 @@ export function coachContext(seed, document, rows = [], { extra = null, now: at 
     '',
     '## People she has entered',
     ...people,
+    '',
+    '## Places',
+    ...places,
     '',
     '## Her plan, this week and next',
     ...(plan.length ? plan : ['- Nothing yet.']),

@@ -196,10 +196,24 @@ function parseDecline(json, ctx, problems) {
 }
 
 // Every line the coach wrote, checked as the voice check checks a coach string in a seed.
+// The live coach never speaks as itself (Greg, 3 December 2026, issue B39). The fixtures' scripted
+// lines still do, so this is checked here for the live coach only, not in scripts/voicecheck.mjs. The
+// button labels "Yes, I can" and "No, I can't" may be quoted.
+const FIRST_PERSON = /\b(I|I'd|I'll|I'm|I've|me|my|myself|we|we'd|we'll|let's)\b/i;
+const QUOTED_LABELS = /Yes, I can|No, I can't/g;
+const strings = (value) => (typeof value === 'string' ? [value]
+  : Array.isArray(value) ? value.flatMap(strings)
+    : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
+
+export function firstPerson(reply) {
+  return strings(reply).some((text) => FIRST_PERSON.test(text.replace(QUOTED_LABELS, '')));
+}
+
 export function voiceOf(reply) {
   if (!reply) return { passed: true, rules: [] };
   const { errors } = inspectContent({ from: 'coach', ...reply }, { file: 'live-coach' });
   const rules = [...new Set(errors.map((error) => error.rule))];
+  if (firstPerson(reply)) rules.push('first-person');
   return { passed: rules.length === 0, rules };
 }
 
