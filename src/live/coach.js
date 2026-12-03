@@ -79,7 +79,17 @@ export const DECLINE_SCHEMA = {
 };
 
 const LIMITS = { ...COACH_LENGTHS, items: 10 };
-const clip = (value, max) => String(value ?? '').trim().slice(0, max);
+// Text over its limit is cut at the end of its last whole sentence, so a line never stops mid-word.
+// A single sentence over the limit is cut at its last whole word.
+function clip(value, max) {
+  const text = String(value ?? '').trim();
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  const sentence = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('? '), cut.lastIndexOf('! '));
+  if (sentence > 0) return cut.slice(0, sentence + 1);
+  const word = cut.lastIndexOf(' ');
+  return word > 0 ? cut.slice(0, word) : cut;
+}
 const TIME = /^([01]\d|2[0-3]):[0-5]\d$/;
 
 // A day the plan can hold: this week or next, as "0.thu" or "1.mon" relative to the demo week.

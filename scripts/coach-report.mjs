@@ -36,10 +36,12 @@ const say = (time) => (time ? `${time.week}.${time.day}${time.time ? ` ${formatT
 // The moment a capture is read in: the first seedable moment at or after it arrived, where what it
 // produced lands, read at the capture's own time. What the fixtures say it produced is taken out of
 // the plan, so the coach is not shown its own answer.
-function setting(at, produces = []) {
+// Captures that change an item already in her plan, which stays in the context as it was.
+const CHANGES = new Set(['cap-lakeside-text', 'cap-jenna-whatsapp']);
+function setting(at, produces = [], captureId = null) {
   const moments = seedableMoments(seed).map(momentOf);
   const moment = moments.find((entry) => order(entry.time) >= order(at)) ?? moments.at(-1);
-  const hidden = new Set(produces);
+  const hidden = new Set(CHANGES.has(captureId) ? [] : produces);
   const shown = hidden.size ? { ...seed, planItems: seed.planItems.filter((item) => !hidden.has(item.id)) } : seed;
   return { seed: shown, document: freshDocument(seed, moment.id), momentId: moment.id };
 }
@@ -96,10 +98,20 @@ function expected(entry) {
     const answer = seed.conversation.find((message) => message.id === entry.id.replace('-question', '-answer'));
     return { items: [], text: answer?.text ?? '(none found)' };
   }
-  const items = (entry.capture.produces ?? []).map((id) => seed.planItems.find((item) => item.id === id)).filter(Boolean);
+  // A capture on Today or the game plan reads back on the step that takes it in: the strip's line, or
+  // the coach card the step after it shows (C-03a, C-09).
+  const steps = seed.moments.flatMap((moment) => moment.steps ?? []);
+  const at = steps.findIndex((step) => (step.set?.captures ?? []).includes(entry.capture.id));
+  const near = at >= 0 ? steps.slice(at, at + 3) : [];
+  const strip = near.map((step) => step.show?.gamePlan?.readBackStrip?.coachText).find(Boolean);
+  const cards = near.map((step) => seed.coachCards.find((card) => card.id === step.show?.today?.coachCard?.id && card.reading)).filter(Boolean);
+  const stepItems = near.flatMap((step) => Object.keys(step.set?.items ?? {}));
+  const produced = entry.capture.produces ?? (entry.capture.typed ? [...new Set(stepItems)] : []);
+  const items = produced.map((id) => seed.planItems.find((item) => item.id === id)).filter(Boolean);
   const readBack = seed.conversation.find((message) => message.id === entry.capture.readBack)
     ?? seed.conversation.find((message) => message.from === 'coach' && message.capture === entry.capture.id);
-  return { items, text: readBack?.text ?? '(the fixtures write no read-back for this capture)' };
+  const cardText = cards[0] && `${cards[0].text}${cards[0].button ? ` [${cards[0].button.label}]` : ''}`;
+  return { items, text: readBack?.text ?? strip ?? cardText ?? '(the fixtures write no read-back for this capture)' };
 }
 
 function compareItems(want, got) {
@@ -168,7 +180,7 @@ async function main() {
       ctx = { now: entry.at, childIds: seed.children.map((c) => c.id), practiceIds: [], declinedItem: entry.item, itemTime: seed.planItems.find((i) => i.id === entry.item).time, movable: movableItems(seed, document).map((i) => i.id) };
       schema = DECLINE_SCHEMA;
     } else {
-      const place = setting(entry.at, entry.capture?.produces);
+      const place = setting(entry.at, entry.capture?.produces, entry.capture?.id);
       context = coachContext(place.seed, place.document, [], { now: entry.at });
       const where = { today: 'Today', coach: 'the Coach tab', 'game-plan': 'the game plan' }[entry.surface];
       content = captureContent({ text: `She gave this to the coach on ${where}:\n\n${entry.text}`, image: entry.image });
