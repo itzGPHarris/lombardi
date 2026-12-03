@@ -43,4 +43,11 @@ describe('a recipient\'s switcher (B41)', () => {
   it('never starts a household again from a recipient\'s phone', () => {
     expect(source).toMatch(/const startAgain = useCallback\(\(momentId\) => \{[\s\S]*?if \(asRecipient\) return;/);
   });
+
+  it('shows no moment or demo time in a recipient\'s debug menu (B42)', () => {
+    const menu = readFileSync(new URL('../../src/components/Demo/DebugMenu.jsx', import.meta.url), 'utf8');
+    const guarded = menu.split('{!data.recipient && (')[1]?.split('\n      )}')[0] ?? '';
+    expect(guarded).toContain('words.currentMoment');
+    expect(guarded).toContain('words.demoTime');
+  });
 });
