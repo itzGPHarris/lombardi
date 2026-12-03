@@ -2,6 +2,7 @@
 // Edward's browser and the web page a link opens:
 //
 // - requestRow: the row her Send writes, holding exactly what she sent
+// - sendWrites: whether her Send on a draft writes a request at this point in the moment
 // - makeToken, linkFor and smsHref: the link for someone without MVP and the text she sends herself
 // - seedWithLiveAnswers: the answers laid over her plan, in the seed steps' own shape
 // - scriptedOutcome: the scripted step or decline branch an answer matches, if any
@@ -14,7 +15,7 @@ import { datelineParts, formatDateline, formatTime } from '../demo/calendar.js';
 import { fillDates, relativeDay } from '../demo/dateTokens.js';
 import { fill } from '../demo/today.js';
 import { momentAt } from '../demo/tabs.js';
-import { nextStep } from '../demo/steps.js';
+import { nextStep, playsFromTrigger } from '../demo/steps.js';
 import * as words from '../copy/requests.js';
 
 const capitalize = (text) => text.replace(/^\w/, (letter) => letter.toUpperCase());
@@ -258,4 +259,11 @@ export function liveRecipientView(rows, account, seed) {
     dateline: { text: formatDateline(parts), icon: parts.icon },
     cards: rows.map((row) => liveCard(row, now, anchor)),
   };
+}
+
+// Whether Send on a draft writes a request in live mode: only when sending it is the moment's next
+// scripted step. Anywhere else the draft's Send is unavailable, because it would write nothing and
+// Edward's phone would stay empty (issue B40).
+export function sendWrites({ momentId, played, requestId }) {
+  return playsFromTrigger(nextStep(momentId, played), `send:${requestId}`);
 }
