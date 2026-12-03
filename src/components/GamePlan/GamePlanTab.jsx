@@ -17,6 +17,10 @@ import { relativeDay } from '../../demo/dateTokens.js';
 import { fill } from '../../demo/today.js';
 import * as people from '../../copy/people.js';
 import { added, moved, title } from '../../copy/gamePlan.js';
+import { captureBar, coachCard as cardWords } from '../../copy/today.js';
+import { coachTakingLonger, tryAgain } from '../../copy/coach.js';
+import { coachLimit } from '../../copy/demo.js';
+import { useLiveCoach } from '../../live/CoachContext.js';
 import styles from './GamePlan.module.css';
 
 // The game plan (spec §8): the review card when anything is hers to choose, the week strip that
@@ -60,8 +64,16 @@ export default function GamePlanTab() {
     openPage('item', id);
   };
   // Add to the game plan, on the review card: the item joins its day as hers and lands there.
+  // In live mode an item the coach suggested is added or turned down on its record (issue B9).
+  const coach = useLiveCoach();
+  const liveItem = (id) => Boolean(coach) && id.startsWith('cap-live-');
   const addFromReview = (id) => {
     const item = household.seed.planItems.find((entry) => entry.id === id);
+    if (item && liveItem(id)) {
+      dispatch({ type: 'LIVE_COACH_ITEM', itemId: id, state: 'added' });
+      plan({ type: 'LAND', id, key: `${item.time.week}.${item.time.day}`, said: 'added' });
+      return;
+    }
     if (item && step(`review-add:${id}`)) plan({ type: 'LAND', id, key: `${item.time.week}.${item.time.day}`, said: 'added' });
   };
 
@@ -136,6 +148,12 @@ export default function GamePlanTab() {
   const scripted = nextScripted(household.seed, session.momentId, session.played);
   const captureId = scripted?.entry.trigger === 'capture:game-plan' ? scripted.step.set.captures?.[0] : null;
   const typed = captureId ? household.seed.captures.find((capture) => capture.id === captureId)?.typed ?? '' : '';
+  const live = coach ? session.coachLive ?? {} : null;
+  const pending = live?.pending?.surface === 'game-plan';
+  const failed = live?.failed?.surface === 'game-plan';
+  const liveStrip = pending ? { label: cardWords.label, text: null }
+    : failed ? { label: cardWords.label, text: coachTakingLonger, button: { label: tryAgain } } : null;
+  const noop = useCallback(() => {}, []);
   const stripGone = useCallback(() => dispatch({ type: 'GAME_PLAN', action: { type: 'STRIP_GONE' } }), [dispatch]);
   const dismissNotice = useCallback(() => dispatch({ type: 'GAME_PLAN', action: { type: 'DISMISS_NOTICE' } }), [dispatch]);
   const nextOpen = local.days.nextWeek ?? view.nextWeek.open;
@@ -158,7 +176,10 @@ export default function GamePlanTab() {
       wide={wide}
       capture={(
         <>
-          {view.readBackStrip && !local.stripGone && <ReadBackStrip strip={view.readBackStrip} onGone={stripGone} />}
+          {liveStrip && <ReadBackStrip strip={liveStrip} onGone={failed ? coach.dismissFailed : noop} onButton={coach.retry} />}
+          {!liveStrip && view.readBackStrip && !local.stripGone && <ReadBackStrip strip={view.readBackStrip} onGone={stripGone} />}
+          {/* The limit line is not the coach speaking, so it is a notice, never the strip (docs/issues.csv). */}
+          {live?.notice && <Notice text={coachLimit} onDismiss={coach.dismissNotice} />}
           {local.notice && (
             <Notice
               rises
@@ -168,12 +189,19 @@ export default function GamePlanTab() {
               onDismiss={dismissNotice}
             />
           )}
-          <div className={styles.capture}><CaptureBar scripted={typed} onGive={() => step('capture:game-plan')} /></div>
+          <div className={styles.capture}><CaptureBar
+            scripted={coach ? '' : typed}
+            onGive={coach ? (text) => coach.give({ surface: 'game-plan', text }) : () => step('capture:game-plan')}
+            onCamera={coach ? () => coach.pickPhoto('game-plan') : undefined}
+            onAttach={coach ? () => coach.pickPhoto('game-plan') : undefined}
+            photo={coach && live.photos?.['game-plan'] ? { alt: captureBar.camera } : null}
+          /></div>
         </>
       )}
     >
       <p className={styles.said} aria-live="polite">{said}</p>
-      {view.reviewCard && <ReviewCard card={view.reviewCard} childName={childName} onOpen={openItem} onAdd={addFromReview} />}
+      {view.reviewCard && <ReviewCard card={view.reviewCard} childName={childName} onOpen={openItem} onAdd={addFromReview}
+        onNoThanks={(id) => { if (liveItem(id)) dispatch({ type: 'LIVE_COACH_ITEM', itemId: id, state: 'dismissed' }); }} />}
       {wide ? <WeekColumns view={view} childName={childName} onOpen={openItem} /> : (
         <>
           <WeekStrip strip={view.strip} reading={reading} onDay={goToDay} />

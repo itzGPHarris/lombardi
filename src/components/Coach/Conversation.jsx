@@ -3,6 +3,8 @@ import Choice from '../shared/Choice.jsx';
 import Options from './Options.jsx';
 import VoiceNote from './VoiceNote.jsx';
 import CoachAnswer from './CoachAnswer.jsx';
+import Button from '../shared/Button.jsx';
+import { ThinkingDots } from '../Onboarding/Thinking.jsx';
 import photo from '../../assets/captures/rotation-calendar.jpg';
 import styles from './Coach.module.css';
 
@@ -13,7 +15,7 @@ import styles from './Coach.module.css';
 function Hers({ message }) {
   if (message.kind === 'voice-note') return <div className={styles.hers}><VoiceNote label={message.label} text={message.text} /></div>;
   if (message.kind === 'photo') {
-    return <div className={styles.hers}><span className={styles.bubble}><img className={styles.photo} src={photo} alt={message.alt} /></span></div>;
+    return <div className={styles.hers}><span className={styles.bubble}><img className={styles.photo} src={message.src ?? photo} alt={message.alt} /></span></div>;
   }
   return <div className={styles.hers}><p className={styles.bubble}>{message.text}</p></div>;
 }
@@ -37,7 +39,25 @@ function Coach({ message, onAction, onChoose, onAddToItem, onOpenArticle }) {
   );
 }
 
-export default function Conversation({ days, onAction, onChoose, onAddToItem, onOpenArticle }) {
+// In live mode, what she has just given the coach and the thinking dots while it reads, or the
+// capture failure words with Try again (spec §21, "When a service fails").
+function Waiting({ waiting, failed }) {
+  return (
+    <section className={styles.day} aria-busy={waiting ? 'true' : undefined}>
+      {waiting?.preview && <Hers message={{ kind: 'photo', src: waiting.preview, alt: '' }} />}
+      {waiting?.text && <Hers message={{ kind: 'text', text: waiting.text }} />}
+      {waiting && <div className={styles.coach}><ThinkingDots /></div>}
+      {failed && (
+        <div className={styles.coach} role="alert">
+          <p className={styles.text}>{failed.text}</p>
+          <div><Button kind="outlined" onClick={failed.onRetry}>{failed.retry}</Button></div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+export default function Conversation({ days, onAction, onChoose, onAddToItem, onOpenArticle, waiting = null, failed = null }) {
   return (
     <div className={styles.conversation}>
       {days.map((day) => (
@@ -48,6 +68,7 @@ export default function Conversation({ days, onAction, onChoose, onAddToItem, on
             : <Coach key={message.id} message={message} onAction={onAction} onChoose={onChoose} onAddToItem={onAddToItem} onOpenArticle={onOpenArticle} />))}
         </section>
       ))}
+      {(waiting || failed) && <Waiting waiting={waiting} failed={failed} />}
     </div>
   );
 }

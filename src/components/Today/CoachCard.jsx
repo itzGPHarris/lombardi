@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import Button from '../shared/Button.jsx';
 import CoachDot from '../shared/CoachDot.jsx';
 import Icon from '../shared/Icon.jsx';
+import { ThinkingDots } from '../Onboarding/Thinking.jsx';
 import { coachCard as words } from '../../copy/today.js';
 import styles from './CoachCard.module.css';
 
@@ -22,7 +23,17 @@ export default function CoachCard({ card, shown = false, onShown, onButton, onSe
     return (
       <article className={styles.card} data-appear={appear || undefined} aria-label={card.label} aria-busy="true">
         <p className={styles.label}><CoachDot /><span>{card.label}</span></p>
+        {card.text ? <p className={styles.text}>{card.text}</p> : <ThinkingDots />}
+      </article>
+    );
+  }
+  // Live mode: a call that failed or took longer than twenty seconds (spec §21, "When a service fails").
+  if (card.state === 'failed') {
+    return (
+      <article className={styles.card} aria-label={card.label} role="alert">
+        <p className={styles.label}><CoachDot /><span>{card.label}</span></p>
         <p className={styles.text}>{card.text}</p>
+        <Button kind="outlined" full onClick={() => onButton(card)}>{card.button.label}</Button>
       </article>
     );
   }

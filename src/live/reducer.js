@@ -2,7 +2,9 @@ import { householdById } from '../demo/households.js';
 import { momentState } from '../demo/session.js';
 import { nextStep, playsFromPresenter } from '../demo/steps.js';
 import { restoreSession } from './persisted.js';
-import { answerNotification, scriptedOutcome } from './requests.js';
+import { answerNotification, answersOf, scriptedOutcome } from './requests.js';
+import { emptyCoach } from './document.js';
+import { hasCard, withAskingCard, withCardReply, withItemState, withOffer, withReply } from './coachItems.js';
 
 // Live mode's session actions, wrapped around the household session's reducer so the scripted demo's
 // reducer stays exactly as it was (spec §21, issues B2 and B4). Every other action passes through.
@@ -50,6 +52,12 @@ function liveRequests(state, action, reducer) {
       continue;
     }
     if (outcome?.branch) next = { ...next, today: { ...next.today, branch: outcome.branch } };
+    // A no the moment scripts no decline for: the live coach writes the coach card (issue B20).
+    const declined = answersOf(row).find((entry) => entry.answer === 'no');
+    if (!outcome && declined && !hasCard(next.coach, row.request_key, row.revision ?? 0)) {
+      const waiting = next.coachLive?.declines ?? [];
+      next = { ...next, coachLive: { ...next.coachLive, declines: [...waiting, { requestKey: row.request_key, revision: row.revision ?? 0, item: declined.item }] } };
+    }
     const text = answerNotification(seed, next.momentId, next.played, row, before);
     if (text) next = { ...next, arrival: { text, key: `live:${row.id}:${row.revision}` } };
   }
@@ -67,7 +75,47 @@ export function withLiveMode(reducer) {
   };
 }
 
+// The live coach (issue B5). coach holds the records saved in the plan document
+// (src/live/coachItems.js); coachLive holds what lasts only while the page is open: the call she is
+// waiting on, a call that failed and can be tried again, the limit notice, a photo waiting in each
+// capture bar, and the declines waiting for a coach card.
+const coachOf = (state) => ({ ...emptyCoach(), ...(state.coach ?? {}) });
+const liveOf = (state) => ({ pending: null, failed: null, notice: false, photos: {}, declines: [], ...(state.coachLive ?? {}) });
+
+function coachAction(state, action) {
+  const live = liveOf(state);
+  switch (action.type) {
+    case 'LIVE_COACH_PHOTO': return { ...state, coachLive: { ...live, photos: { ...live.photos, [action.surface]: action.photo } } };
+    case 'LIVE_COACH_PENDING': return {
+      ...state,
+      coachLive: { ...live, pending: { surface: action.surface, capture: action.capture, preview: action.preview ?? null }, failed: null, photos: { ...live.photos, [action.surface]: null } },
+    };
+    case 'LIVE_COACH_REPLY': {
+      const previews = action.preview ? { ...(live.previews ?? {}), [action.capture.id]: action.preview } : live.previews;
+      const next = { ...state, coach: withReply(coachOf(state), action.capture, action.reply), coachLive: { ...live, pending: null, previews } };
+      if (action.capture.surface === 'game-plan') return { ...next, gamePlan: { ...next.gamePlan, stripGone: false } };
+      return next;
+    }
+    case 'LIVE_COACH_FAILED': return { ...state, coachLive: { ...live, pending: null, failed: { surface: action.surface, retry: action.retry } } };
+    case 'LIVE_COACH_LIMITED': return { ...state, coachLive: { ...live, pending: null, failed: null, notice: true } };
+    case 'DISMISS_LIVE_NOTICE': return { ...state, coachLive: { ...live, notice: false } };
+    case 'DISMISS_LIVE_FAILED': return { ...state, coachLive: { ...live, failed: null } };
+    case 'LIVE_COACH_OFFER': return { ...state, coach: withOffer(coachOf(state), action.messageId, action.state) };
+    case 'LIVE_COACH_ITEM': return { ...state, coach: withItemState(coachOf(state), action.itemId, action.state) };
+    case 'LIVE_DECLINE_ASKING': return {
+      ...state,
+      coach: withAskingCard(coachOf(state), action.decline),
+      coachLive: { ...live, declines: live.declines.filter((entry) => !(entry.requestKey === action.decline.requestKey && entry.revision === action.decline.revision)) },
+    };
+    case 'LIVE_DECLINE_CARD': return { ...state, coach: withCardReply(coachOf(state), action.id, action.card) };
+    default: return null;
+  }
+}
+
 function reduce(reducer, state, action) {
+  if (action.type.startsWith('LIVE_COACH') || action.type.startsWith('LIVE_DECLINE') || action.type.startsWith('DISMISS_LIVE')) {
+    return state.coachMode === 'live' ? coachAction(state, action) ?? state : state;
+  }
   switch (action.type) {
     case 'LOAD_SAVED': return restoreSession(action.document, state);
     case 'RETURN_TO_SCRIPTED': return {

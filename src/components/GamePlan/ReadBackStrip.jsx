@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import Button from '../shared/Button.jsx';
 import CoachDot from '../shared/CoachDot.jsx';
+import { ThinkingDots } from '../Onboarding/Thinking.jsx';
 import styles from './ReadBackStrip.module.css';
 
 // The read-back strip (spec §8, "Read-back strip"): when she gives the coach something through the
@@ -28,7 +29,8 @@ export default function ReadBackStrip({ strip, onGone, onButton, onOther }) {
   return (
     <section ref={ref} className={styles.strip} role="status" aria-label={strip.label}>
       <p className={styles.label}><CoachDot />{strip.label}</p>
-      <p className={styles.text}>{strip.text}</p>
+      {/* In live mode the strip holds the thinking dots while the coach reads (spec §21). */}
+      {strip.text ? <p className={styles.text}>{strip.text}</p> : <ThinkingDots />}
       {strip.button && (
         <>
           <Button kind="primary" full onClick={onButton}>{strip.button.label}</Button>

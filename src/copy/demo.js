@@ -31,3 +31,5 @@ export const close = 'Close';
 export const charlottesWeek = "Charlotte's week";
 export const weekendAway = 'The weekend Charlotte is away';
 export const comingSoon = 'Coming soon';
+// Fixtures section 4, "Demo controls": the coach's daily limit in live mode (spec §21).
+export const coachLimit = "The live coach has reached today's limit. Captures and questions use the scripted demo until tomorrow.";
