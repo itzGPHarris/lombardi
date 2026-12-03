@@ -20,7 +20,7 @@ import SchoolCard from './components/Kids/SchoolCard.jsx';
 import AddSchool from './components/Kids/AddSchool.jsx';
 import ArticleView from './components/Recommends/ArticleView.jsx';
 import RequestDraft from './components/Requests/RequestDraft.jsx';
-import RecipientView from './components/Requests/RecipientView.jsx';
+import RecipientView, { LiveRecipientView } from './components/Requests/RecipientView.jsx';
 import StagedCamera from './components/Capture/StagedCamera.jsx';
 import SettingsPage from './components/Settings/SettingsPage.jsx';
 import StillShell from './components/Layout/StillShell.jsx';
@@ -35,6 +35,8 @@ import { teamView } from './demo/tabs.js';
 import { initialSession, sessionReducer } from './demo/session.js';
 import { withLiveMode } from './live/reducer.js';
 import { useDataSource } from './live/useDataSource.js';
+import { OutboxContext } from './live/OutboxContext.js';
+import { seedWithLiveAnswers } from './live/requests.js';
 import { settings, tabs } from './copy/navigation.js';
 
 // Root: the household session, tab routing, the pages opened inside a tab, the recipient's side
@@ -68,7 +70,9 @@ function Page({ page }) {
   }
 }
 
-function Screen({ session }) {
+function Screen({ session, recipient }) {
+  // In live mode an adult signed in as someone's recipient sees their own Today (spec §21, B4).
+  if (recipient) return <LiveRecipientView recipient={recipient} />;
   if (session.onboarding) return <Onboarding />;
   if (session.still) return <StillShell />;
   const page = session.stack.at(-1);
@@ -99,12 +103,15 @@ export default function App({ start = {}, embedded = false }) {
   const [session, dispatch] = useReducer(reducer, start, initialSession);
   // Where the household's state comes from: the seed, or the database in live mode (spec §21).
   const data = useDataSource(session, dispatch);
-  // Her first board shows the plan she kept at the end of the draft (spec §3, issue O46).
+  // Her first board shows the plan she kept at the end of the draft (spec §3, issue O46). In live
+  // mode the answers to the requests she sent lie over the plan (spec §21, issue B4).
   const stored = householdById(session.householdId);
-  const household = useMemo(
-    () => (session.draftOutcome ? { ...stored, seed: seedWithDraft(stored.seed, session.draftOutcome) } : stored),
-    [stored, session.draftOutcome],
-  );
+  const liveRows = session.coachMode === 'live' ? session.liveRequests?.rows : null;
+  const household = useMemo(() => {
+    const drafted = session.draftOutcome ? seedWithDraft(stored.seed, session.draftOutcome) : stored.seed;
+    const seed = liveRows?.length ? seedWithLiveAnswers(drafted, session.momentId, session.played, liveRows) : drafted;
+    return seed === stored.seed ? stored : { ...stored, seed };
+  }, [stored, session.draftOutcome, liveRows, session.momentId, session.played]);
   const isDesktop = useIsDesktop();
   const page = session.stack.at(-1);
 
@@ -136,7 +143,8 @@ export default function App({ start = {}, embedded = false }) {
     if (session.onboarding || session.viewAs) return 0;
     return teamView({ seed: household.seed, momentId: session.momentId, played: session.played, seen: session.team?.seen ?? {} }).unread;
   }, [household.seed, session.momentId, session.played, session.team, session.onboarding, session.viewAs]);
-  const viewer = session.viewAs ? household.viewAs.find((person) => person.id === session.viewAs)?.label : household.parent;
+  const viewer = data.recipient?.account.name
+    ?? (session.viewAs ? household.viewAs.find((person) => person.id === session.viewAs)?.label : household.parent);
   const navigation = useMemo(() => ({
     tab: page?.kind === 'settings' ? 'settings' : session.tab,
     openTab: (tab) => dispatch({ type: 'OPEN_TAB', tab }),
@@ -167,13 +175,15 @@ export default function App({ start = {}, embedded = false }) {
   return (
     <SessionContext.Provider value={sessionValue}>
     <NavigationContext.Provider value={navigation}>
+    <OutboxContext.Provider value={data.outbox}>
       <PageFade pageKey={session.pageMoves ?? 0}>
-        <Screen key={`${session.householdId}:${session.momentId}:${session.viewAs}:${session.visit}`} session={session} />
+        <Screen key={`${session.householdId}:${session.momentId}:${session.viewAs}:${session.visit}`} session={session} recipient={data.recipient} />
       </PageFade>
-      {!session.viewAs && !session.onboarding && <Arrival arrival={session.arrival} dispatch={dispatch} />}
+      {!session.viewAs && !session.onboarding && !data.recipient && <Arrival arrival={session.arrival} dispatch={dispatch} />}
       {session.switcherOpen && (
         <HouseholdSwitcher session={session} dispatch={dispatch} household={household} embedded={embedded} onPhoneFrame={setPhoneFrame} data={data} />
       )}
+    </OutboxContext.Provider>
     </NavigationContext.Provider>
     </SessionContext.Provider>
   );

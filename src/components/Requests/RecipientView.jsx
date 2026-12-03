@@ -8,6 +8,7 @@ import PhaseHeader from '../Today/PhaseHeader.jsx';
 import RequestCard from './RequestCard.jsx';
 import { useSession } from '../../demo/SessionContext.js';
 import { recipientView } from '../../demo/requests.js';
+import { liveRecipientView } from '../../live/requests.js';
 import { wordmark } from '../../copy/navigation.js';
 import styles from './Requests.module.css';
 
@@ -43,24 +44,49 @@ export default function RecipientView({ personId }) {
         </StillShell>
       );
     }
-    return (
-      <StillShell surface="canvas" navigation={false} scrolls>
-        <div className={styles.web}>
-          <p className={styles.wordmark}>{wordmark}</p>
-          {cards}
-        </div>
-      </StillShell>
-    );
+    return <WebPage>{cards}</WebPage>;
   }
 
+  return <RecipientToday dateline={view.dateline}>{cards}</RecipientToday>;
+}
+
+// The web page someone without MVP answers on: the wordmark and the request, with no tabs (spec §9).
+// View as shows it, and so does the page a link opens in live mode.
+export function WebPage({ children }) {
+  return (
+    <StillShell surface="canvas" navigation={false} scrolls>
+      <div className={styles.web}>
+        <p className={styles.wordmark}>{wordmark}</p>
+        {children}
+      </div>
+    </StillShell>
+  );
+}
+
+// The recipient's own Today: the monogram, the dateline and the request cards.
+function RecipientToday({ dateline, children }) {
   return (
     <AppFrame surface="canvas">
       <header className={styles.recipientHeader}>
-        <PhaseHeader dateline={view.dateline} />
+        <PhaseHeader dateline={dateline} />
         <Monogram />
       </header>
-      <main className={styles.recipient}>{cards}</main>
+      <main className={styles.recipient}>{children}</main>
       <Foot surface="canvas"><TabBar /></Foot>
     </AppFrame>
+  );
+}
+
+// The recipient's Today in live mode (spec §21, "A second device replaces View as"; issue B4): the
+// adult signed in on their own device, such as Edward on his phone, sees the requests sent to them
+// from the requests table, and answers each item for real.
+export function LiveRecipientView({ recipient }) {
+  const { household } = useSession();
+  const view = useMemo(() => liveRecipientView(recipient.rows, recipient.account, household.seed), [recipient.rows, recipient.account, household.seed]);
+  const named = (name) => name;
+  return (
+    <RecipientToday dateline={view.dateline}>
+      {view.cards.map((card) => <RequestCard key={card.id} card={card} childName={named} onAnswer={recipient.answer} />)}
+    </RecipientToday>
   );
 }
