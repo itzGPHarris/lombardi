@@ -17,12 +17,16 @@ import styles from './Demo.module.css';
 // In live mode a jump or Reset asks first, because it clears what is written to the household
 // (spec §21). The question takes the panel's place rather than opening a sheet over it, because a
 // sheet never opens another sheet.
+// An adult signed in as a recipient, such as Edward, sees only his requests, so his switcher holds only
+// the phone frame and the debug menu: no households, moments, Play the next step or Reset, which
+// would only rewrite a household his Today never shows (issue B41).
 export default function HouseholdSwitcher({ session, dispatch, household, embedded, onPhoneFrame, data }) {
   const panelRef = useRef(null);
   // The moment she asked to start again, or { reset: true } for Reset, while the question shows.
   const [asking, setAsking] = useState(null);
   const jump = (momentId) => (data.live ? setAsking({ momentId }) : dispatch({ type: 'JUMP', momentId }));
   const reset = () => (data.live ? setAsking({ reset: true }) : dispatch({ type: 'RESET' }));
+  const recipient = Boolean(data.recipient);
   const confirm = () => {
     data.startAgain(asking.reset ? null : asking.momentId);
     setAsking(null);
@@ -54,6 +58,8 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
           </section>
         ) : (
         <>
+        {!recipient && (
+        <>
         <ul className={styles.choices}>
           {households.map((item) => (
             <li key={item.id}>
@@ -71,7 +77,10 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
         <MomentList seed={household.seed} current={session.momentId} onJump={jump} />
         {/* In live mode the recipient is another adult on another device, so View as is hidden (spec §21). */}
         {!data.live && <ViewAs household={household} current={session.viewAs} onChoose={(person) => dispatch({ type: 'VIEW_AS', person })} />}
+        </>
+        )}
         <PhoneFrameControl on={session.phoneFrame || embedded} onChange={onPhoneFrame} />
+        {!recipient && (
         <section className={styles.section}>
           <button
             type="button"
@@ -83,6 +92,7 @@ export default function HouseholdSwitcher({ session, dispatch, household, embedd
           </button>
           <button type="button" className={styles.secondary} onClick={reset}>{words.reset}</button>
         </section>
+        )}
         <DebugMenu session={session} household={household} data={data} />
         </>
         )}

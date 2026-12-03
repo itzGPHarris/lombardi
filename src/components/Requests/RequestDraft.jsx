@@ -16,7 +16,8 @@ import styles from './Requests.module.css';
 // her list (spec §9, "Every handoff leaves a task").
 // The text she sends goes to the outbox first. In live mode that writes the request as she sent it,
 // and a request that goes by text message hands her to her own Messages app with the text and the
-// link filled in (spec §21, issue B4). In the scripted demo the outbox does nothing.
+// link filled in (spec §21, issue B4). In the scripted demo the outbox does nothing. In live mode Send
+// is unavailable where it would write nothing (issue B40).
 export default function RequestDraft({ requestId }) {
   const { session, dispatch, household } = useSession();
   const { back } = useNavigation();
@@ -37,7 +38,7 @@ export default function RequestDraft({ requestId }) {
     if (handoff) window.location.href = handoff;
   };
   return (
-    <ComposerShell heading="" onBack={back} primary={<Button kind="primary" full disabled={!text.trim()} onClick={send}>{view.send}</Button>}>
+    <ComposerShell heading="" onBack={back} primary={<Button kind="primary" full disabled={!text.trim() || !outbox.canSend(view.id)} onClick={send}>{view.send}</Button>}>
       <div className={styles.draft}>
         <p className={styles.to}>{view.to}</p>
         <textarea className={styles.textBox} rows={2} value={text} aria-label={view.to} onChange={(event) => setText(event.target.value)} />

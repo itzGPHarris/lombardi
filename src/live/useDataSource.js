@@ -3,10 +3,9 @@ import { sourceFor } from './source.js';
 import { persistedSlice } from './persisted.js';
 import { auth as defaultAuth } from './auth.js';
 import { householdById } from '../demo/households.js';
-import { nextStep, playsFromTrigger } from '../demo/steps.js';
 import { requestsDatabase } from './requestsDatabase.js';
 import { useIncomingRequests, useSentRequests } from './useLiveRequests.js';
-import { linkFor, makeToken, requestRow, smsHref, tokenHash } from './requests.js';
+import { linkFor, makeToken, requestRow, sendWrites, smsHref, tokenHash } from './requests.js';
 import { playsNextInLive } from './reducer.js';
 import { scriptedOutbox } from './OutboxContext.js';
 import { askCoach, readPhoto } from './coachClient.js';
@@ -118,10 +117,13 @@ export function useDataSource(session, dispatch, { source: given, auth = default
   // re-seeded from that moment's scripted state (spec §21, "Jumping and resetting").
   // Her requests are cleared with it, and their links go with them (issue B4).
   const startAgain = useCallback((momentId) => {
+    // A recipient's switcher offers no jump or Reset (issue B41), and a recipient's household is never
+    // rewritten from his phone.
+    if (asRecipient) return;
     dispatch(momentId ? { type: 'JUMP', momentId } : { type: 'RESET' });
     source.seed(householdId, momentId ?? householdById(householdId).seed.moments[0].id).catch(() => {});
     if (asParent) api.clear(householdId).catch(() => setRequestsFailed(true));
-  }, [dispatch, source, householdId, api, asParent]);
+  }, [dispatch, source, householdId, api, asParent, asRecipient]);
 
   // Send on a draft (spec §9). In live mode, when the tap plays the moment's send step, the request is
   // written exactly as she sent it, with the text she edited. A request that goes by text message also
@@ -131,8 +133,9 @@ export function useDataSource(session, dispatch, { source: given, auth = default
   // standing decision 7).
   const { momentId, played } = session;
   const outbox = useMemo(() => (!asParent ? scriptedOutbox : {
+    canSend: (requestId) => sendWrites({ momentId, played, requestId }),
     send({ requestId, text }) {
-      if (!playsFromTrigger(nextStep(momentId, played), `send:${requestId}`)) return null;
+      if (!sendWrites({ momentId, played, requestId })) return null;
       const { seed } = householdById(householdId);
       const row = requestRow({ seed, momentId, played, requestId, text });
       if (!row) return null;
